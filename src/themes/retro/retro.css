@@ -982,3 +982,19 @@
     margin-top: 26px;
   }
 }
+
+/* Touch screens: small text links get a bigger tap area (padding pulled back by an equal
+   negative margin, so nothing moves on screen). Target: about 44px tall. */
+@media (pointer: coarse) {
+  .rt-links a {
+    padding-block: 10px;
+    margin-block: -10px;
+  }
+  .rt-archive a {
+    padding-block: 11px;
+    margin-block: -11px;
+  }
+  .rt-social a {
+    padding-block: 13px;
+  }
+}

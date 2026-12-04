@@ -505,6 +505,29 @@ export function createOrbitScene(canvas: HTMLCanvasElement, planets: PlanetDef[]
   const lookCurve = new CatmullRomCurve3([new Vector3(), new Vector3()], false, 'centripetal')
   let aspect = 1
 
+  /*
+   * Phone hero framing. By default the system's top edge sits at about half the screen
+   * height (centre ~0.675h). On short phones (iPhone SE, 360x640) the hero text reaches
+   * lower than that, so the system moves down into the space left under the buttons and
+   * backs off a little to fit. Measured on resize and once fonts are in, never per frame.
+   */
+  let heroFrame = { sy: -0.2, scale: 1 }
+  const measureHero = () => {
+    heroFrame = { sy: -0.2, scale: 1 }
+    if (aspect >= 0.8) return
+    const cta = document.querySelector('.o-hero__cta')
+    if (!cta) return
+    const h = window.innerHeight
+    const top = cta.getBoundingClientRect().bottom + window.scrollY + 28
+    if (top <= h * 0.53) return
+    const room = Math.max(h * 0.3, h - top)
+    const centre = top + room * 0.5
+    heroFrame = {
+      sy: Math.max(-0.46, -(centre / h - 0.5) / 0.875),
+      scale: Math.min(1.9, Math.max(1, (0.38 * h) / (room * 0.92))),
+    }
+  }
+
   /** Rebuild the keyframes from the (frozen) planet positions. Cheap: ~10 points. */
   const buildPath = () => {
     const phone = aspect < 0.8
@@ -512,7 +535,7 @@ export function createOrbitScene(canvas: HTMLCanvasElement, planets: PlanetDef[]
     // 0: the hero shot. Desktop: system sits right of the name. Phone: below it.
     keys.push(
       phone
-        ? { pos: new Vector3(0, 46, 64), look: new Vector3(0, -2, 0), sx: 0, sy: -0.2 }
+        ? { pos: new Vector3(0, 48 * heroFrame.scale - 2, 64 * heroFrame.scale), look: new Vector3(0, -2, 0), sx: 0, sy: heroFrame.sy }
         : { pos: new Vector3(-4, 17, 44), look: new Vector3(-2, -1.5, 0), sx: 0.2, sy: 0.02 },
     )
     for (const b of bodies) {
@@ -669,6 +692,7 @@ export function createOrbitScene(canvas: HTMLCanvasElement, planets: PlanetDef[]
         composer.setSize(width, height)
       }
       placePlanets()
+      measureHero()
       buildPath()
     },
   })
@@ -713,8 +737,16 @@ export function createOrbitScene(canvas: HTMLCanvasElement, planets: PlanetDef[]
 
   canvas.dataset.fx = useBloom ? 'bloom' : 'glow'
   placePlanets()
+  measureHero()
   buildPath()
   stage.invalidate()
+  // the hero text settles once its web fonts are in: frame the phone hero again then
+  document.fonts?.ready.then(() => {
+    if (!stage) return
+    measureHero()
+    buildPath()
+    stage.invalidate()
+  })
 
   return {
     setScroll(s) {
@@ -734,6 +766,7 @@ export function createOrbitScene(canvas: HTMLCanvasElement, planets: PlanetDef[]
     },
     dispose() {
       stage?.dispose()
+      stage = null
       composer?.dispose()
       bloom?.dispose()
       disposables.forEach((d) => d.dispose())

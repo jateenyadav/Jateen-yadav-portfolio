@@ -1754,3 +1754,32 @@ button:hover > .m-arrow {
     transform: none;
   }
 }
+
+/* Touch screens: small text links get a bigger tap area (padding pulled back by an equal
+   negative margin, so nothing moves on screen). Target: about 44px tall. */
+@media (pointer: coarse) {
+  .m-nav__name {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+  .m-sec__aside.m-link {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+  .m-mail > a {
+    padding-block: 10px;
+    margin-block: -10px;
+  }
+  .m-foot__links button {
+    padding-block: 13px;
+    margin-block: -13px;
+  }
+  .m-foot__mail {
+    padding-block: 13px;
+    margin-block: -13px;
+  }
+  .m-foot__bye button {
+    padding-block: 14px;
+    margin-block: -14px;
+  }
+}

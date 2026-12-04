@@ -1036,3 +1036,23 @@
   border-right: 1px solid rgba(255, 176, 0, 0.7);
   text-align: right;
 }
+
+/* very small phones (320–360px): the clock makes room for the Résumé button */
+@media (max-width: 360px) {
+  .a-nav__clock {
+    display: none;
+  }
+}
+
+/* Touch screens: small text links get a bigger tap area (padding pulled back by an equal
+   negative margin, so nothing moves on screen). Target: about 44px tall. */
+@media (pointer: coarse) {
+  .a-nav__me {
+    padding-block: 13px;
+    margin-block: -13px;
+  }
+  .a-links a {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+}

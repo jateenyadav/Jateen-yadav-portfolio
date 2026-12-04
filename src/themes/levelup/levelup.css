@@ -1196,3 +1196,11 @@
     flex-wrap: wrap;
   }
 }
+
+/* Touch screens: small text links get a bigger tap area (padding pulled back by an equal
+   negative margin, so nothing moves on screen). Target: about 44px tall. */
+@media (pointer: coarse) {
+  .lu-contact__mail a {
+    padding-block: 11px;
+  }
+}

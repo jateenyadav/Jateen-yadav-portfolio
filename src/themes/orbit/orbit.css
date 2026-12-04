@@ -1290,3 +1290,40 @@ main {
     transition: none;
   }
 }
+
+/* Touch screens: small text links get a bigger tap area (padding pulled back by an equal
+   negative margin, so nothing moves on screen). Target: about 44px tall. */
+@media (pointer: coarse) {
+  .o-top__me {
+    padding: 16px;
+    margin: -16px;
+  }
+  .o-proj__links a {
+    padding-block: 13px;
+    margin-block: -13px;
+  }
+  .o-head__aside {
+    padding-block: 10px;
+    margin-block: -10px;
+  }
+  .o-end__mail > a {
+    padding-block: 9px;
+    margin-block: -9px;
+  }
+  .o-foot button {
+    padding-block: 13px;
+    margin-block: -13px;
+  }
+}
+
+/* touch: the floating planet labels get a taller invisible tap area */
+@media (pointer: coarse) {
+  .o-labels span {
+    position: relative;
+  }
+  .o-labels span::after {
+    content: '';
+    position: absolute;
+    inset: -10px -4px;
+  }
+}

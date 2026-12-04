@@ -2110,3 +2110,11 @@ h3 {
     animation: none;
   }
 }
+
+/* touch: the footer's back-to-top text link gets a 44px tap area (nothing moves) */
+@media (pointer: coarse) {
+  .footer__top {
+    padding-block: 13px;
+    margin-block: -13px;
+  }
+}

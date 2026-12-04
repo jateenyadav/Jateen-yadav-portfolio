@@ -999,3 +999,21 @@
     transition: none !important;
   }
 }
+
+/* Touch screens: small text links get a bigger tap area (padding pulled back by an equal
+   negative margin, so nothing moves on screen). Target: about 44px tall. */
+@media (pointer: coarse) {
+  .bk-card--more a {
+    padding-block: 11px;
+    margin-block: -11px;
+  }
+}
+
+/* touch: the island labels get a taller invisible tap area */
+@media (pointer: coarse) {
+  .bk-label::after {
+    content: '';
+    position: absolute;
+    inset: -10px -3px;
+  }
+}

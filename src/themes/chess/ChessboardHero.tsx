@@ -57,6 +57,9 @@ const ChessboardHero = () => {
       const width = window.innerWidth;
       if (width < 300) {
         setBoardSize({ rows: 6, cols: 8 });
+      } else if (width < 520) {
+        // phones: fewer, wider squares so the words on them fit (approved change, 2026-12-04)
+        setBoardSize({ rows: 9, cols: 6 });
       } else if (width < 768) {
         setBoardSize({ rows: 7, cols: 9 });
       } else {

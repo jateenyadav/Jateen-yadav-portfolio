@@ -210,6 +210,20 @@
   justify-content: center;
 }
 
+/* Phones: the closed switcher is a 44px icon, so it covers as little of the page as possible
+   (on small screens the labelled pill sat on top of hero buttons). Open, it shows the label. */
+@media (max-width: 480px) {
+  .tsw:not([data-open]) .tsw__label,
+  .tsw:not([data-open]) .tsw__current {
+    display: none;
+  }
+  .tsw:not([data-open]) .tsw__btn {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tsw__panel {
     animation: none;
