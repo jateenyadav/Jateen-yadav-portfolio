@@ -36,6 +36,15 @@ export const THEMES: ThemeMeta[] = [
     load: () => import('../themes/assembly'),
   },
   {
+    id: 'levelup',
+    name: 'Level Up',
+    tagline: 'My career as a retro video game',
+    background: '#140c2b',
+    themeColor: '#140c2b',
+    swatch: ['#140c2b', '#ffe14d', '#ff2e88'],
+    load: () => import('../themes/levelup'),
+  },
+  {
     id: 'chess',
     name: 'Chess',
     tagline: 'The original chessboard portfolio',

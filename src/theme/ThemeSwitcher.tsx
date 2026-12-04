@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { THEMES, themeById } from './registry'
 import type { SurpriseInfo } from './surprise'
+import ThemeIcon from './ThemeIcon'
 
 type Origin = { x: number; y: number }
 type Props = {
@@ -89,11 +90,9 @@ export default function ThemeSwitcher({ current, surprise, onSelect, onSurprise,
               className="tsw__opt"
               onClick={() => pick(t.id)}
             >
-              <span
-                className="tsw__swatch"
-                aria-hidden="true"
-                style={{ ['--s1' as string]: t.swatch[0], ['--s2' as string]: t.swatch[1], ['--s3' as string]: t.swatch[2] }}
-              />
+              <span className="tsw__swatch" aria-hidden="true" style={{ ['--s1' as string]: t.swatch[0] }}>
+                <ThemeIcon id={t.id} bg={t.swatch[0]} ink={t.swatch[1]} accent={t.swatch[2]} />
+              </span>
               <span className="tsw__text">
                 <span className="tsw__name">{t.name}</span>
                 <span className="tsw__tag">{t.tagline}</span>

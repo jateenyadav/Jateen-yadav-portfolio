@@ -1,15 +1,28 @@
 /* Not part of the original design: only places the shared theme switcher.
-   Bottom-left, so the original back-to-top button keeps its bottom-right corner. */
+   The switcher sits bottom-right exactly like every other theme (user request, 2026-12-04),
+   so the original back-to-top button moves up above it instead of sharing that corner. */
 .tsw {
-  right: auto;
-  left: max(16px, env(safe-area-inset-left));
-  justify-items: start;
+  z-index: 1100; /* above the original fixed nav, so a tall open menu is never covered */
   --tsw-bg: #1a1a2e;
   --tsw-accent: #667eea;
 }
 
-.tsw__panel {
-  transform-origin: 0 100%;
+/* while the theme menu is open, the back-to-top button steps aside */
+:root:has(.tsw[data-open]) .scroll-top-btn {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.scroll-top-btn {
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 60px);
+}
+
+@media (max-width: 600px) {
+  .scroll-top-btn {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 58px);
+  }
 }
 
 /* Phone fix (approved by Jateen, 2026-11-05). On screens under 600px the original

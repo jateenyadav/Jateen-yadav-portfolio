@@ -13,7 +13,7 @@
       // Paint the visitor's theme colour before any JS arrives (ids + colours mirror src/theme/registry.ts).
       ;(function () {
         try {
-          var bg = { assembly: '#efede6', chess: '#0f0f17', mono: '#131313', orbit: '#060913', signal: '#07080c', flow: '#0d0d10', prism: '#eef0f4', atlas: '#050a12', blocks: '#bfe3f2', retro: '#0b0d0a' }
+          var bg = { assembly: '#efede6', levelup: '#140c2b', chess: '#0f0f17', mono: '#131313', orbit: '#060913', signal: '#07080c', flow: '#0d0d10', prism: '#eef0f4', atlas: '#050a12', blocks: '#bfe3f2', retro: '#0b0d0a' }
           var t = new URLSearchParams(location.search).get('theme')
           var fromUrl = !!bg[t]
           if (!bg[t]) t = sessionStorage.getItem('jy-theme')

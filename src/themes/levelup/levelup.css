@@ -1,0 +1,1198 @@
+/*
+ * "Level Up": the LifeOS Level Up look (lifeos apps/web/src/looks/arcade.css + tokens-looks.css,
+ * docs/design/looks-board.html §5) as a portfolio. Same tokens: #140c2b night, #2b1d5c cards,
+ * yellow/pink/cyan/green, Press Start 2P for headings + labels, VT323 for body text, square
+ * corners, pixel borders from stacked hard shadows, stepped bars, CRT lines and twinkling stars.
+ */
+
+:root[data-skin='levelup'] {
+  background: #140c2b;
+  color-scheme: dark;
+}
+:root[data-skin='levelup'] body {
+  margin: 0;
+  background: #140c2b;
+}
+/* CRT scanlines over everything (ignores the pointer) */
+:root[data-skin='levelup'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 2px, transparent 2px 4px);
+}
+:root[data-skin='levelup'] ::selection {
+  background: #ff2e88;
+  color: #000;
+}
+:root[data-skin='levelup'] .tsw {
+  --tsw-bg: #1a1040;
+  --tsw-fg: #ffffff;
+  --tsw-muted: #c9bfff;
+  --tsw-line: #000000;
+  --tsw-accent: #ffe14d;
+  --tsw-radius: 0;
+  --tsw-panel-radius: 0;
+  --tsw-font: 'VT323', 'Courier New', monospace;
+  --tsw-shadow: 0 -3px 0 #000, 0 3px 0 #000, -3px 0 0 #000, 3px 0 0 #000, 6px 6px 0 #000;
+}
+:root[data-skin='levelup'] .tsw__btn {
+  font: 400 20px/1 var(--tsw-font);
+  border-color: transparent;
+}
+:root[data-skin='levelup'] .tsw__panel {
+  font-size: 18px;
+  border-color: transparent;
+}
+
+.lu {
+  --night: #140c2b;
+  --deep: #1a1040;
+  --surface: #2b1d5c;
+  --text: #ffffff;
+  --muted: #c9bfff;
+  --yellow: #ffe14d;
+  --pink: #ff2e88;
+  --pink-dark: #b3105c;
+  --cyan: #5ef0ff;
+  --cyan-dark: #1aa9b8;
+  --green: #7dff6b;
+  --px: 0 -4px 0 #000, 0 4px 0 #000, -4px 0 0 #000, 4px 0 0 #000;
+  --px-sm: 0 -3px 0 #000, 0 3px 0 #000, -3px 0 0 #000, 3px 0 0 #000;
+  --pxb: var(--px), 8px 8px 0 #000;
+  --display: 'Press Start 2P', 'Courier New', monospace;
+  --body: 'VT323', 'Courier New', monospace;
+  --pad: clamp(18px, 4vw, 56px);
+
+  position: relative;
+  min-height: 100svh;
+  color: var(--text);
+  font: 400 22px/1.25 var(--body);
+  letter-spacing: 0.02em;
+  overflow-x: clip;
+  -webkit-font-smoothing: none;
+}
+.lu *,
+.lu *::before,
+.lu *::after {
+  box-sizing: border-box;
+}
+.lu h1,
+.lu h2,
+.lu h3,
+.lu p,
+.lu ul,
+.lu ol,
+.lu dl,
+.lu dd {
+  margin: 0;
+  padding: 0;
+}
+.lu ul,
+.lu ol {
+  list-style: none;
+}
+.lu a {
+  color: var(--cyan);
+}
+:where(.lu) button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.lu :focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+/* twinkling stars behind the page */
+.lu-stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 10% 20%, #fff, transparent),
+    radial-gradient(2px 2px at 70% 10%, #fff, transparent),
+    radial-gradient(2px 2px at 40% 70%, #fff, transparent),
+    radial-gradient(2px 2px at 90% 80%, #fff, transparent),
+    radial-gradient(2px 2px at 25% 90%, #fff, transparent),
+    radial-gradient(2px 2px at 55% 35%, #ffe14d, transparent),
+    radial-gradient(2px 2px at 82% 48%, #5ef0ff, transparent),
+    radial-gradient(2px 2px at 5% 55%, #fff, transparent),
+    radial-gradient(2px 2px at 62% 92%, #ff2e88, transparent),
+    radial-gradient(2px 2px at 33% 8%, #fff, transparent);
+  background-size: 100% 100%;
+  opacity: 0.7;
+  animation: lu-twinkle 2s steps(2) infinite;
+}
+.lu main,
+.lu-foot {
+  position: relative;
+  z-index: 1;
+}
+@keyframes lu-twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- buttons: pixel boxes, the shadow flips inset when pressed ---------- */
+.lu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 14px 20px;
+  margin: 4px;
+  font: 400 12px/1.4 var(--display);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  color: #000 !important;
+  background: var(--pink);
+  box-shadow: var(--px), inset -4px -4px 0 var(--pink-dark);
+  cursor: pointer;
+}
+.lu-btn:hover {
+  background: #ff5aa3;
+}
+.lu-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: var(--px), inset 4px 4px 0 var(--pink-dark);
+}
+.lu-btn--cyan {
+  background: var(--cyan);
+  box-shadow: var(--px), inset -4px -4px 0 var(--cyan-dark);
+}
+.lu-btn--cyan:hover {
+  background: #9af6ff;
+}
+.lu-btn--cyan:active {
+  box-shadow: var(--px), inset 4px 4px 0 var(--cyan-dark);
+}
+.lu-btn--sm {
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 10px;
+}
+.lu-btn--big {
+  min-height: 64px;
+  padding: 20px 34px;
+  font-size: clamp(13px, 1.6vw, 18px);
+}
+
+/* cards */
+.lu-card {
+  background: var(--surface);
+  box-shadow: var(--pxb);
+}
+
+.lu-eyebrow {
+  font: 400 11px/1.6 var(--display);
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+/* stepped bars: segmented pixels on black */
+.lu-bar,
+.lu-xp {
+  position: relative;
+  display: block;
+  height: 14px;
+  background: #000;
+  overflow: hidden;
+}
+.lu-bar i,
+.lu-xp i {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, #7dff6b 0 8px, #4fd63d 8px 10px);
+}
+.lu-bar i {
+  transform-origin: left center;
+}
+.lu-bar--pink i {
+  background: repeating-linear-gradient(90deg, #ff2e88 0 8px, #b3105c 8px 10px);
+}
+.lu-bar--live i,
+.lu-xp i {
+  transition: width 0.4s steps(4, end);
+}
+[data-reveal].in .lu-bar i,
+.lu-player.in .lu-bar i {
+  animation: lu-bar-in 1.2s steps(10, end) 0.15s both;
+}
+@keyframes lu-bar-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* reveal: a quick stepped rise */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+[data-reveal].in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.36s steps(4, end) var(--d, 0ms),
+    transform 0.36s steps(4, end) var(--d, 0ms);
+}
+
+/* ---------- HUD ---------- */
+.lu-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 68px;
+  padding: 8px var(--pad);
+  background: var(--deep);
+  box-shadow:
+    0 4px 0 #000,
+    0 8px 0 rgba(0, 0, 0, 0.35);
+}
+.lu-hud__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  text-decoration: none;
+  color: var(--text) !important;
+}
+.lu-hud__face {
+  display: block;
+  width: 40px;
+  height: 40px;
+  background: var(--cyan);
+  box-shadow: var(--px-sm);
+  image-rendering: pixelated;
+}
+.lu-hud__lvl {
+  display: grid;
+  gap: 6px;
+}
+.lu-hud__lvl b {
+  font: 400 11px/1 var(--display);
+  color: var(--yellow);
+}
+.lu-xp {
+  width: 112px;
+  height: 10px;
+}
+.lu-hud__nav {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.lu-hud__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font: 400 10px/1 var(--display);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--muted);
+}
+.lu-hud__nav a:hover {
+  color: var(--text);
+}
+.lu-hud__nav a[aria-current] {
+  color: var(--yellow);
+}
+.lu-hud__nav a[aria-current]::before {
+  content: '▶';
+  margin-right: 6px;
+  animation: lu-blink 1s steps(1) infinite;
+}
+.lu-hud__actions {
+  display: flex;
+  gap: 8px;
+}
+.lu-hud__menu {
+  display: none;
+  margin-left: auto;
+}
+@keyframes lu-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.lu-menu {
+  position: fixed;
+  top: 76px;
+  left: 12px;
+  right: 12px;
+  z-index: 949;
+  display: grid;
+  gap: 4px;
+  padding: 18px;
+  background: var(--deep);
+  box-shadow: var(--pxb);
+}
+.lu-menu__title {
+  font: 400 11px/1.6 var(--display);
+  color: var(--cyan);
+  margin-bottom: 6px;
+}
+.lu-menu a:not(.lu-btn) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  font: 400 12px/1 var(--display);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--text);
+}
+.lu-menu a span {
+  color: var(--muted);
+}
+.lu-menu a[aria-current] {
+  color: var(--yellow);
+}
+.lu-menu__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* ---------- hero ---------- */
+.lu-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+  min-height: 100svh;
+  padding: 120px var(--pad) 72px;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+.lu-hero__copy .lu-eyebrow {
+  font-size: 13px;
+}
+.lu-hero__name {
+  margin: 22px 0 26px;
+  font: 400 clamp(30px, 6.2vw, 76px) / 1.25 var(--display);
+  text-transform: uppercase;
+  color: var(--yellow);
+  text-shadow:
+    4px 4px 0 var(--pink),
+    8px 8px 0 #000;
+}
+.lu-hero__line {
+  max-width: 34ch;
+  font-size: clamp(24px, 2.4vw, 30px);
+  line-height: 1.2;
+  color: var(--muted);
+}
+.lu-hero__class {
+  margin-top: 18px;
+  font-size: 22px;
+  color: var(--muted);
+}
+.lu-hero__class b {
+  font-weight: 400;
+  color: var(--green);
+}
+.lu-hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 30px 0 0 -4px;
+}
+.lu-hero__status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+  font-size: 22px;
+  color: var(--green);
+}
+.lu-hero__status i {
+  width: 12px;
+  height: 12px;
+  background: var(--green);
+  animation: lu-blink 1s steps(1) infinite;
+}
+
+.lu-player {
+  width: 100%;
+  max-width: 440px;
+  justify-self: center;
+  padding: 22px 22px 20px;
+  text-align: center;
+}
+.lu-player__stage {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  aspect-ratio: 1;
+  margin-bottom: 18px;
+  overflow: hidden;
+  /* character-select backdrop: cyan with a stepped floor */
+  background:
+    repeating-linear-gradient(0deg, transparent 0 12px, rgba(0, 0, 0, 0.08) 12px 14px),
+    var(--cyan);
+  box-shadow: var(--px-sm);
+}
+.lu-player__sprite {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  animation: lu-hop 1.2s steps(2) infinite;
+}
+@keyframes lu-hop {
+  50% {
+    transform: translateY(-1.4%);
+  }
+}
+.lu-player__name {
+  font: 400 14px/1.5 var(--display);
+  color: var(--yellow);
+  text-transform: uppercase;
+}
+.lu-player__meta {
+  margin: 6px 0 16px;
+  color: var(--muted);
+}
+.lu-player__hp {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  text-align: left;
+}
+.lu-player__hp > span:first-child {
+  font: 400 10px/1 var(--display);
+  color: var(--text);
+}
+.lu-player__tip {
+  margin-top: 16px;
+  font-size: 19px;
+  color: var(--cyan);
+}
+
+/* ---------- ticker ---------- */
+.lu-ticker {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  background: var(--yellow);
+  color: #000;
+  box-shadow:
+    0 -4px 0 #000,
+    0 4px 0 #000,
+    0 10px 0 var(--pink);
+  margin: 0 0 10px;
+}
+.lu-ticker__track {
+  display: flex;
+  width: max-content;
+  animation: lu-ticker 48s linear infinite;
+}
+.lu-ticker ul {
+  display: flex;
+}
+.lu-ticker li {
+  padding: 14px 22px;
+  font: 400 11px/1.4 var(--display);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.lu-ticker li span {
+  color: var(--pink-dark);
+}
+@keyframes lu-ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- sections ---------- */
+.lu-section {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(80px, 11vw, 140px) var(--pad) 0;
+  scroll-margin-top: 76px;
+}
+.lu-head {
+  margin-bottom: clamp(32px, 4vw, 52px);
+}
+.lu-head__lvl {
+  display: inline-block;
+  padding: 8px 10px;
+  margin: 0 0 18px 3px;
+  font: 400 10px/1 var(--display);
+  text-transform: uppercase;
+  background: var(--cyan);
+  color: #000;
+  box-shadow: var(--px-sm);
+}
+.lu-head h2,
+.lu-contact h2 {
+  font: 400 clamp(20px, 3.4vw, 40px) / 1.35 var(--display);
+  text-transform: uppercase;
+  color: var(--yellow);
+  text-shadow: 4px 4px 0 var(--pink);
+}
+.lu-head p {
+  max-width: 52ch;
+  margin-top: 14px;
+  font-size: 24px;
+  color: var(--muted);
+}
+
+/* character sheet */
+.lu-about {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: start;
+}
+.lu-dialog {
+  position: relative;
+  padding: 26px 26px 40px;
+  background: #000;
+  box-shadow:
+    0 -4px 0 #fff,
+    0 4px 0 #fff,
+    -4px 0 0 #fff,
+    4px 0 0 #fff,
+    10px 10px 0 var(--pink);
+}
+.lu-dialog__who {
+  font: 400 12px/1.4 var(--display);
+  color: var(--yellow);
+  margin-bottom: 14px;
+}
+.lu-dialog__text {
+  font-size: clamp(25px, 2.5vw, 32px);
+  line-height: 1.2;
+}
+.lu-dialog__more {
+  position: absolute;
+  right: 22px;
+  bottom: 12px;
+  color: var(--yellow);
+  animation: lu-blink 1s steps(1) infinite;
+}
+.lu-sheet {
+  display: grid;
+  padding: 10px 22px;
+}
+.lu-sheet > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1.6fr);
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 3px dashed rgba(0, 0, 0, 0.55);
+}
+.lu-sheet > div:last-child {
+  border-bottom: 0;
+}
+.lu-sheet dt {
+  font: 400 9px/1.7 var(--display);
+  text-transform: uppercase;
+  color: var(--cyan);
+  padding-top: 4px;
+}
+.lu-sheet dd {
+  font-size: 22px;
+}
+
+.lu-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 26px;
+  margin-top: clamp(40px, 5vw, 64px);
+}
+.lu-stat {
+  padding: 20px;
+}
+.lu-stat__num {
+  font: 400 clamp(22px, 2.6vw, 32px) / 1.3 var(--display);
+  color: var(--yellow);
+}
+.lu-stat__num small {
+  margin-left: 8px;
+  font-size: 0.42em;
+  color: var(--green);
+}
+.lu-stat__label {
+  margin: 8px 0 14px;
+  min-height: 2.5em;
+  color: var(--muted);
+}
+
+/* skill tree */
+.lu-skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 30px;
+}
+.lu-skills > li {
+  display: flex;
+}
+.lu-skill {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 22px;
+  text-align: left;
+  transition: none;
+}
+.lu-skill:hover {
+  transform: translate(-4px, -4px);
+  box-shadow: var(--px), 12px 12px 0 #000;
+}
+.lu-skill:active {
+  transform: translate(2px, 2px);
+  box-shadow: var(--px), 4px 4px 0 #000;
+}
+.lu-skill__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.lu-skill__icon {
+  width: 50px;
+  height: 45px;
+}
+.lu-skill__code {
+  font: 400 9px/1 var(--display);
+  color: var(--muted);
+}
+.lu-skill__title {
+  font: 400 15px/1.5 var(--display);
+  text-transform: uppercase;
+  color: var(--yellow);
+}
+.lu-skill__tag {
+  font-size: 23px;
+  line-height: 1.15;
+}
+.lu-skill__stack {
+  color: var(--green);
+}
+.lu-skill__log {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+  padding: 12px;
+  background: #000;
+  color: var(--cyan);
+  font-size: 18px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.lu-skill__equip {
+  margin-top: auto;
+  padding-top: 10px;
+  font: 400 10px/1 var(--display);
+  text-transform: uppercase;
+  color: var(--pink);
+}
+.lu-skill:hover .lu-skill__equip {
+  animation: lu-blink 0.6s steps(1) infinite;
+}
+
+/* quests */
+.lu-quests {
+  display: grid;
+  gap: clamp(56px, 7vw, 96px);
+}
+.lu-quest {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: start;
+}
+.lu-quest:nth-child(even) .lu-quest__screen {
+  order: 2;
+}
+.lu-quest__screen {
+  position: relative;
+  padding: 14px;
+  background: #000;
+  box-shadow:
+    0 -6px 0 var(--surface),
+    0 6px 0 var(--surface),
+    -6px 0 0 var(--surface),
+    6px 0 0 var(--surface),
+    0 -10px 0 #000,
+    0 10px 0 #000,
+    -10px 0 0 #000,
+    10px 0 0 #000,
+    16px 16px 0 #000;
+  margin: 10px;
+}
+.lu-quest__screen::after {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 4px);
+}
+.lu-quest__media {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--deep);
+}
+.lu-quest__badge {
+  position: absolute;
+  z-index: 1;
+  top: -18px;
+  right: 18px;
+  padding: 8px 10px;
+  font: 400 9px/1 var(--display);
+  text-transform: uppercase;
+  background: var(--green);
+  color: #000;
+  box-shadow: var(--px-sm);
+}
+.lu-quest__body {
+  padding: 26px;
+}
+.lu-quest__no {
+  font: 400 10px/1 var(--display);
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+.lu-quest h3 {
+  margin: 14px 0 8px;
+  font: 400 clamp(18px, 2.2vw, 26px) / 1.35 var(--display);
+  text-transform: uppercase;
+  color: var(--yellow);
+  text-shadow: 3px 3px 0 var(--pink);
+}
+.lu-quest__kind {
+  color: var(--green);
+  margin-bottom: 14px;
+}
+.lu-quest__summary {
+  font-size: 23px;
+  line-height: 1.2;
+}
+.lu-quest__points {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0;
+  color: var(--muted);
+}
+.lu-quest__points li {
+  position: relative;
+  padding-left: 22px;
+}
+.lu-quest__points li::before {
+  content: '▶';
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--pink);
+}
+.lu-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 4px 0 16px 3px;
+}
+.lu-chips li {
+  padding: 4px 8px;
+  background: #000;
+  color: var(--cyan);
+  font-size: 19px;
+  line-height: 1.1;
+  box-shadow: var(--px-sm);
+}
+.lu-quest__status {
+  color: var(--green);
+  margin-bottom: 14px;
+}
+.lu-quest__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: -4px;
+}
+
+.lu-side {
+  margin-top: clamp(72px, 9vw, 120px);
+}
+.lu-side__title {
+  font: 400 clamp(15px, 2vw, 22px) / 1.4 var(--display);
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 30px;
+}
+.lu-side ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 24px;
+}
+.lu-side__item {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  min-height: 100%;
+  padding: 18px 44px 18px 18px;
+  text-decoration: none;
+  color: var(--text) !important;
+}
+.lu-side__item b {
+  font: 400 11px/1.5 var(--display);
+  text-transform: uppercase;
+  color: var(--yellow);
+}
+.lu-side__item span {
+  color: var(--muted);
+}
+.lu-side__item i {
+  position: absolute;
+  right: 16px;
+  top: 18px;
+  font-style: normal;
+  color: var(--pink);
+}
+.lu-side__item:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: var(--px), 11px 11px 0 #000;
+}
+
+/* save file */
+.lu-log {
+  position: relative;
+  display: grid;
+  gap: 34px;
+  padding-left: 46px;
+}
+.lu-log::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 6px;
+  bottom: 6px;
+  width: 6px;
+  background: repeating-linear-gradient(180deg, var(--cyan) 0 12px, transparent 12px 20px);
+}
+.lu-log__item {
+  position: relative;
+}
+.lu-log__node {
+  position: absolute;
+  left: -42px;
+  top: 18px;
+  width: 26px;
+  height: 26px;
+  background: var(--yellow);
+  box-shadow: var(--px-sm);
+}
+.lu-log__item:first-child .lu-log__node {
+  background: var(--green);
+  animation: lu-blink 1s steps(1) infinite;
+}
+.lu-log__card {
+  padding: 22px 24px;
+}
+.lu-log__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.lu-log__stage {
+  font: 400 10px/1 var(--display);
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+.lu-tag {
+  padding: 6px 8px;
+  font: 400 9px/1 var(--display);
+  text-transform: uppercase;
+  color: #000;
+  box-shadow: var(--px-sm);
+  margin-left: 3px;
+}
+.lu-tag--green {
+  background: var(--green);
+}
+.lu-tag--yellow {
+  background: var(--yellow);
+}
+.lu-tag--cyan {
+  background: var(--cyan);
+}
+.lu-tag--pink {
+  background: var(--pink);
+}
+.lu-log h3 {
+  font: 400 clamp(12px, 1.4vw, 15px) / 1.6 var(--display);
+  text-transform: uppercase;
+  color: var(--yellow);
+}
+.lu-log__co {
+  margin: 6px 0 12px;
+  color: var(--green);
+}
+.lu-log ul {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+}
+.lu-log ul li::before {
+  content: '- ';
+  color: var(--pink);
+}
+
+/* continue? */
+.lu-contact {
+  padding-bottom: clamp(80px, 10vw, 130px);
+}
+.lu-contact__box {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: clamp(32px, 5vw, 60px) clamp(20px, 4vw, 52px);
+  text-align: center;
+  background: var(--deep);
+  box-shadow: var(--pxb);
+}
+.lu-contact h2 {
+  margin-top: 18px;
+  font-size: clamp(24px, 5vw, 56px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.5em;
+}
+.lu-contact__count {
+  min-width: 1ch;
+  color: var(--pink);
+  text-shadow: 4px 4px 0 #000;
+}
+.lu-contact__line {
+  max-width: 34ch;
+  margin: 22px auto 30px;
+  font-size: clamp(24px, 2.4vw, 30px);
+  line-height: 1.2;
+  color: var(--muted);
+}
+.lu-contact__mail {
+  margin-top: 22px;
+  font-size: clamp(22px, 2.4vw, 28px);
+  overflow-wrap: anywhere;
+}
+.lu-contact__mail a {
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.lu-contact__socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.lu-foot {
+  padding: 40px var(--pad) 110px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 20px;
+  background: #000;
+  box-shadow: 0 -4px 0 var(--pink);
+}
+.lu-foot__big {
+  font: 400 clamp(13px, 2vw, 20px) / 1.5 var(--display);
+  text-transform: uppercase;
+  color: var(--yellow);
+  margin-bottom: 12px;
+}
+.lu-foot__cheat {
+  margin-top: 14px;
+  font-size: 17px;
+  color: #8f84d6;
+}
+
+/* ---------- confetti, rising word and banner (created by fx.ts on <body>) ---------- */
+.lu-fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1500;
+}
+.lu-fx-word {
+  position: fixed;
+  z-index: 1501;
+  pointer-events: none;
+  white-space: nowrap;
+  transform: translate(-50%, 0);
+  font: 400 14px/1 'Press Start 2P', monospace;
+  color: #ffe14d;
+  text-shadow:
+    -2px 0 0 #000,
+    2px 0 0 #000,
+    0 -2px 0 #000,
+    0 2px 0 #000,
+    4px 4px 0 #ff2e88;
+  animation: lu-fx-rise 1.1s steps(8, end) forwards;
+}
+@keyframes lu-fx-rise {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -80px);
+  }
+}
+.lu-fx-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 96px;
+  z-index: 1501;
+  pointer-events: none;
+  padding: 18px 16px;
+  text-align: center;
+  background: #ffe14d;
+  color: #000;
+  font: 400 clamp(11px, 2.2vw, 22px) / 1.5 'Press Start 2P', monospace;
+  box-shadow:
+    0 -4px 0 #000,
+    0 4px 0 #000,
+    0 10px 0 #ff2e88;
+  animation: lu-fx-banner 2.2s steps(20, end) forwards;
+}
+@keyframes lu-fx-banner {
+  0% {
+    transform: translateX(-100%);
+  }
+  12%,
+  88% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 1080px) {
+  .lu-hud__nav a {
+    padding: 0 8px;
+    font-size: 9px;
+  }
+  .lu-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 920px) {
+  .lu-hud__nav,
+  .lu-hud__actions {
+    display: none;
+  }
+  .lu-hud__menu {
+    display: inline-flex;
+  }
+  .lu-hero,
+  .lu-about,
+  .lu-quest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lu-hero {
+    min-height: 0;
+    padding-top: 116px;
+  }
+  .lu-quest:nth-child(even) .lu-quest__screen {
+    order: 0;
+  }
+}
+@media (max-width: 560px) {
+  .lu {
+    font-size: 21px;
+  }
+  .lu-hero__name {
+    text-shadow:
+      3px 3px 0 var(--pink),
+      6px 6px 0 #000;
+  }
+  .lu-stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .lu-sheet > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .lu-quest__body,
+  .lu-skill {
+    padding: 20px 18px;
+  }
+  .lu-log {
+    padding-left: 38px;
+  }
+  .lu-log::before {
+    left: 9px;
+  }
+  .lu-log__node {
+    left: -38px;
+    width: 22px;
+    height: 22px;
+  }
+  .lu-btn--big {
+    padding: 18px 22px;
+  }
+  .lu-xp {
+    width: 84px;
+  }
+}
+
+/* ---------- reduced motion: no loops, values shown at once ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .lu *,
+  .lu *::before,
+  .lu *::after,
+  .lu-stars {
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+  .lu-ticker__track {
+    flex-wrap: wrap;
+    width: auto;
+  }
+  .lu-ticker ul[aria-hidden] {
+    display: none;
+  }
+  .lu-ticker ul {
+    flex-wrap: wrap;
+  }
+}
