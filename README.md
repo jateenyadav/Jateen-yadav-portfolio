@@ -3,7 +3,7 @@
 Portfolio of **Jateen Yadav**, Full Stack · Flutter · AI/LLM engineer.
 **Live:** [jateenyadav.netlify.app](https://jateenyadav.netlify.app)
 
-[![Portfolio demo: the portrait prints from real code, stations scroll past, then the switch to the Chess theme](docs/demo.gif)](docs/demo.mp4)
+[![Portfolio demo: the portrait prints from real code, then a tour of the themes: Level Up, Chess, Orbit, Prism and Retro](docs/demo.gif)](docs/demo.mp4)
 
 ▶ [Watch the 21-second demo with sound](docs/demo.mp4)
 

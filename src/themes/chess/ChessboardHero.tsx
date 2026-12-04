@@ -2,7 +2,7 @@
 // Only the content is refreshed: links, résumé, featured projects and the latest
 // role details come from src/data/content.ts so every skin stays up to date.
 import { useState, useEffect, useRef, type CSSProperties, type ChangeEvent, type FormEvent } from 'react';
-import { profile, projects as sharedProjects } from '../../data/content';
+import { profile, projects as sharedProjects, archive, experience, stats, statement, hero, } from '../../data/content';
 
 // Import certificate PDF
 import calartsIICP from './assets/coursera-calarts.pdf';
@@ -31,7 +31,43 @@ const NEW_PROJECT_ICONS: Record<string, { icon: string; fallbackIcon: string }> 
     icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='14' y='14' width='72' height='72' rx='20' fill='%23764ba2'/><circle cx='34' cy='38' r='7' fill='%23ffffff'/><circle cx='66' cy='38' r='7' fill='%23ffffff'/><circle cx='50' cy='64' r='7' fill='%23ffffff'/><path d='M34 38L50 64L66 38' stroke='%23ffffff' stroke-width='4' fill='none'/></svg>",
     fallbackIcon: '🤖',
   },
+  solar: {
+    icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='35' fill='%23FFD700'/><circle cx='50' cy='50' r='25' fill='%23FFA500'/><circle cx='50' cy='50' r='15' fill='%23FF8C00'/></svg>",
+    fallbackIcon: '🪐',
+  },
+  client: {
+    icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='12' y='20' width='76' height='56' rx='8' fill='%23667eea'/><rect x='20' y='30' width='36' height='6' rx='3' fill='%23ffffff'/><rect x='20' y='42' width='24' height='6' rx='3' fill='%23ffffff'/><circle cx='68' cy='52' r='12' fill='%23764ba2'/><rect x='36' y='80' width='28' height='6' rx='3' fill='%23764ba2'/></svg>",
+    fallbackIcon: '💼',
+  },
 };
+
+// Smaller open-source builds (same list every other theme shows).
+const ARCHIVE_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='14' y='14' width='72' height='72' rx='20' fill='%23764ba2'/><path d='M40 36L26 50L40 64M60 36L74 50L60 64' stroke='%23ffffff' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>";
+
+// Same skill tags the original cards had, keyed by company.
+const ROLE_TAGS: Record<string, string[]> = {
+  'Hitachi India Pvt. Ltd. (via Randstad)': ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Redux', 'Flutter', 'Electron', 'Firebase', 'Cordova', 'AWS Bedrock', 'MCP', 'Three.js'],
+  'Hitachi India Pvt. Ltd.': ['React.js', 'Redux', 'Chart.js', 'Plotly.js', 'JavaScript'],
+  'Acadlift.com': ['React.js', 'REST APIs', 'JavaScript', 'Agile'],
+  'GoPerspective Technologies': ['Python', 'REST APIs', 'Data Visualization', 'UI Prototyping'],
+  'iSchoolConnect Technologies': ['UI Design', 'Adobe Creative Suite', 'Branding', 'Visual Design'],
+};
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// '2023-09 → NOW' → 'Sep 2023 – Present'
+const fmtWhen = (when: string) =>
+  when
+    .split('→')
+    .map((part) => {
+      const t = part.trim();
+      if (t === 'NOW') return 'Present';
+      const [y, m] = t.split('-');
+      return m ? `${MONTHS[Number(m) - 1]} ${y}` : y;
+    })
+    .join(' – ');
+
+const job = experience.find((e) => e.state === 'RUNNING')!;
+const internships = experience.filter((e) => e.state !== 'RUNNING' && e.state !== 'BOOT');
 
 const ChessboardHero = () => {
   const [hoveredSquare, setHoveredSquare] = useState<{ row: number; col: number } | null>(null);
@@ -256,48 +292,22 @@ const ChessboardHero = () => {
   };
 
   const projects = [
-    // Newest work first, straight from the shared content file
-    ...sharedProjects
-      .filter((p) => p.id in NEW_PROJECT_ICONS)
-      .map((p) => ({
-        title: p.title,
-        ...NEW_PROJECT_ICONS[p.id],
-        description: p.summary,
-        url: p.links.find((l) => l.label === 'Live')?.href ?? p.links[0].href,
-        technologies: p.stack,
-      })),
-    {
-      title: "3D Solar System",
-      icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='35' fill='%23FFD700'/><circle cx='50' cy='50' r='25' fill='%23FFA500'/><circle cx='50' cy='50' r='15' fill='%23FF8C00'/></svg>",
-      fallbackIcon: "🪐",
-      description: "Interactive 3D solar system built with Three.js, featuring realistic planetary movements and stunning visual effects.",
-      url: "https://3d-solar-galaxy.netlify.app/",
-      technologies: ["Three.js", "JavaScript", "WebGL", "CSS3"],
-    },
-    {
-      title: "Crypto Dashboard",
-      icon: "https://crypchecker.netlify.app/coin.svg",
-      fallbackIcon: "📈",
-      description: "Crypto dashboard featuring real-time data collection and visualization, API integration, and dynamic updates using React.",
-      url: "https://crypchecker.netlify.app/",
-      technologies: ["React", "JavaScript", "API Integration"],
-    },
-    {
-      title: "Community Platform",
-      icon: "https://community4you.netlify.app/community.png",
-      fallbackIcon: "💬",
-      description: "Coder community platform connecting users with shared interests and real-time messaging features.",
-      url: "https://community4you.netlify.app/",
-      technologies: ["React", "Firebase", "CSS3", "JavaScript"],
-    },
-    {
-      title: "Find a Meal by Ingredients",
-      icon: "https://find-my-meal.netlify.app/burger.png",
-      fallbackIcon: "🍳",
-      description: "Full-stack recipe explorer powered by TheMealDB. Search by name or ingredient, save favorites via a REST API, scale servings, and switch dark mode.",
-      url: "https://find-my-meal.netlify.app/",
-      technologies: ["Vanilla JS", "Express", "Node.js", "TheMealDB API"],
-    }
+    // Featured work first, then the smaller builds — straight from the shared content file
+    ...sharedProjects.map((p) => ({
+      title: p.title,
+      ...(NEW_PROJECT_ICONS[p.id] ?? { icon: ARCHIVE_ICON, fallbackIcon: '🧩' }),
+      description: p.summary,
+      url: p.links.find((l) => l.label === 'Live')?.href ?? p.links[0].href,
+      technologies: p.stack,
+    })),
+    ...archive.map((a) => ({
+      title: a.title,
+      icon: ARCHIVE_ICON,
+      fallbackIcon: '🧩',
+      description: a.note,
+      url: a.href,
+      technologies: [] as string[],
+    })),
   ];
 
   return (
@@ -359,7 +369,7 @@ const ChessboardHero = () => {
                 <span className="chess-piece black-king">♔</span>
               </h1>
               <div className="chess-subtitle">
-                <span className="chess-rank">Full Stack Developer | MERN, Cross-Platform &amp; AI Apps</span>
+                <span className="chess-rank">{profile.roles.join(' | ')}</span>
               </div>
             </div>
           </div>  
@@ -377,43 +387,20 @@ const ChessboardHero = () => {
           <div className="about-content">
             <div className="about-card">
               <div className="about-text">
+                <p>{hero.line}</p>
+                <p>{statement}</p>
                 <p>
-                  I'm a <strong>Full Stack Developer</strong> with around 3 years of professional experience
-                  building React.js and Node.js applications for enterprise clients. Currently working as a
-                  <strong> Full Stack Developer (Junior Research Engineer) at Hitachi India</strong>, where I
-                  ship production dashboards, real-time data systems, and cross-platform apps across web,
-                  mobile, and desktop.
-                </p>
-                <p>
-                  My core stack is the <strong>MERN ecosystem (MongoDB, Express, React, Node)</strong> alongside
-                  Next.js, TypeScript, and Flutter, and I build AI features with <strong>AWS Bedrock, MCP and RAG</strong>.
-                  I focus on REST/GraphQL API development, performance
-                  optimization, and unit testing with Jest &amp; React Testing Library — turning
-                  complex business requirements into fast, reliable, production-grade software.
-                </p>
-                <p>
-                  I've worked on real-time industrial dashboards handling 10,000+ concurrent data points
-                  and cut UI response times by 35% through Redux refactors. I care about measurable impact
-                  and shipping clean, maintainable code.
+                  Currently <strong>{job.role} at Hitachi India</strong>, shipping production releases with
+                  teams in India, Japan &amp; Europe.
                 </p>
               </div>
               <div className="about-stats">
-                <div className="stat-item">
-                  <span className="stat-number">3+</span>
-                  <span className="stat-label">Years Experience</span>
-                </div>
-                <div className="stat-item">
-                  <span className="stat-number">4+</span>
-                  <span className="stat-label">Enterprise Dashboards</span>
-                </div>
-                <div className="stat-item">
-                  <span className="stat-number">10k+</span>
-                  <span className="stat-label">Concurrent Data Points</span>
-                </div>
-                <div className="stat-item">
-                  <span className="stat-number">5</span>
-                  <span className="stat-label">Internships</span>
-                </div>
+                {stats.map((st) => (
+                  <div className="stat-item" key={st.label}>
+                    <span className="stat-number">{st.value}{st.unit.includes('+') ? '+' : ''}</span>
+                    <span className="stat-label">{st.label}</span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -431,32 +418,18 @@ const ChessboardHero = () => {
           <div className="content-grid">
             <div className="content-card">
               <div className="card-header">
-                <h3>Full Stack Developer (Junior Research Engineer)</h3>
-                <span className="company">Hitachi India Pvt. Ltd. (via Randstad)</span>
-                <span className="duration">Sep 2023 – Present</span>
+                <h3>{job.role}</h3>
+                <span className="company">{job.company}</span>
+                <span className="duration">{fmtWhen(job.when)}</span>
               </div>
               <div className="card-content">
-                <h4>Full Stack &amp; Web</h4>
-                <p>Architected and shipped 4+ full-stack dashboards in React.js and Node.js/Express.js for 3 enterprise clients, loading real-time industrial data in under 2 seconds. Built MERN applications handling 10,000+ concurrent data points; a Redux state refactor cut redundant API calls and improved UI response time by 35%.</p>
-                <h4>Mobile &amp; Desktop</h4>
-                <p>Built Flutter/Dart mobile apps consuming REST APIs with pixel-exact designs across Android and iOS, and packaged React projects as Android APKs via Apache Cordova. Developed 2 Electron desktop apps (Windows + macOS) with automated build scripts that reduced manual build-to-deploy time by 50%.</p>
-                <h4>Backend &amp; Data</h4>
-                <p>Built Node.js/Express.js services with MongoDB, Firebase Auth, and real-time Firestore sync, maintaining 99%+ data consistency across concurrent client sessions.</p>
-                <h4>AI &amp; 3D</h4>
-                <p>Built AI/LLM pipelines on AWS Bedrock and exposed backend services to AI assistants through MCP. Created Three.js/WebGL 3D product visualisations for client demos, and shipped production releases with global stakeholders, including teams in Japan and Europe.</p>
+                {job.points.map((pt) => (
+                  <p key={pt}>{pt}</p>
+                ))}
                 <div className="skills-used">
-                  <span className="skill-tag">React.js</span>
-                  <span className="skill-tag">Node.js</span>
-                  <span className="skill-tag">Express.js</span>
-                  <span className="skill-tag">MongoDB</span>
-                  <span className="skill-tag">Redux</span>
-                  <span className="skill-tag">Flutter</span>
-                  <span className="skill-tag">Electron</span>
-                  <span className="skill-tag">Firebase</span>
-                  <span className="skill-tag">Cordova</span>
-                  <span className="skill-tag">AWS Bedrock</span>
-                  <span className="skill-tag">MCP</span>
-                  <span className="skill-tag">Three.js</span>
+                  {(ROLE_TAGS[job.company] ?? []).map((t) => (
+                    <span className="skill-tag" key={t}>{t}</span>
+                  ))}
                 </div>
               </div>
             </div>
@@ -473,74 +446,23 @@ const ChessboardHero = () => {
           </div>
           
           <div className="content-grid">
-            <div className="content-card">
-              <div className="card-header">
-                <h3>Software Engineering Intern</h3>
-                <span className="company">Hitachi India Pvt. Ltd.</span>
-                <span className="duration">Feb 2023 – May 2023</span>
-              </div>
-              <div className="card-content">
-                <p>Built a real-time machine monitoring dashboard (React.js + Redux) tracking 5+ production lines, removing manual data entry and cutting reporting delays by 40%. Rewrote Redux state logic and batched API calls, combined with Chart.js/Plotly.js rendering improvements, dropping dashboard load time by 30%.</p>
-                <div className="skills-used">
-                  <span className="skill-tag">React.js</span>
-                  <span className="skill-tag">Redux</span>
-                  <span className="skill-tag">Chart.js</span>
-                  <span className="skill-tag">Plotly.js</span>
-                  <span className="skill-tag">JavaScript</span>
+            {internships.map((e) => (
+              <div className="content-card" key={e.role + e.company}>
+                <div className="card-header">
+                  <h3>{e.role}</h3>
+                  <span className="company">{e.company}</span>
+                  <span className="duration">{fmtWhen(e.when)}</span>
+                </div>
+                <div className="card-content">
+                  <p>{e.points.join('. ')}.</p>
+                  <div className="skills-used">
+                    {(ROLE_TAGS[e.company] ?? []).map((t) => (
+                      <span className="skill-tag" key={t}>{t}</span>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-
-            <div className="content-card">
-              <div className="card-header">
-                <h3>Frontend Engineering Intern</h3>
-                <span className="company">Acadlift.com (Igni eCommerce Pvt. Ltd.)</span>
-                <span className="duration">Jun 2022 – Jul 2022</span>
-              </div>
-              <div className="card-content">
-                <p>Built a React.js component library of 15+ components with REST API hooks, cutting code duplication by 40% across 3 parallel development streams. Shipped 4 frontend modules across agile sprints in a team of 6; standardized components cut release time by 20% per cycle.</p>
-                <div className="skills-used">
-                  <span className="skill-tag">React.js</span>
-                  <span className="skill-tag">REST APIs</span>
-                  <span className="skill-tag">JavaScript</span>
-                  <span className="skill-tag">Agile</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="content-card">
-              <div className="card-header">
-                <h3>Frontend Development &amp; Analytics Intern</h3>
-                <span className="company">GoPerspective Technologies LLP</span>
-                <span className="duration">Sep 2021 – Oct 2021</span>
-              </div>
-              <div className="card-content">
-                <p>Built analytics dashboards that pulled ML model outputs via REST APIs, saving 3 stakeholder teams 50% of their weekly manual reporting time. Cleaned 50,000+ row datasets in Python and designed UI prototypes that let non-technical users read model results without assistance.</p>
-                <div className="skills-used">
-                  <span className="skill-tag">Python</span>
-                  <span className="skill-tag">REST APIs</span>
-                  <span className="skill-tag">Data Visualization</span>
-                  <span className="skill-tag">UI Prototyping</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="content-card">
-              <div className="card-header">
-                <h3>Design &amp; Analytics Intern</h3>
-                <span className="company">iSchoolConnect Technologies Pvt. Ltd.</span>
-                <span className="duration">Apr 2021 – May 2021</span>
-              </div>
-              <div className="card-content">
-                <p>Designed UI layouts for 5+ event portals, standardizing component structure and cutting design revision rounds per release from 4 to 2. Produced 20+ assets (banners, social graphics, landing graphics) for 3 product launches across digital channels.</p>
-                <div className="skills-used">
-                  <span className="skill-tag">UI Design</span>
-                  <span className="skill-tag">Adobe Creative Suite</span>
-                  <span className="skill-tag">Branding</span>
-                  <span className="skill-tag">Visual Design</span>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>
