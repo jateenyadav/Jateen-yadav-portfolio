@@ -2446,3 +2446,34 @@
   --tsw-line: rgba(236, 233, 226, 0.16);
   --tsw-accent: #ee3a2c;
 }
+
+
+/* spacing pass (phones): text floor 12px, tap targets at least 40px */
+@media (max-width: 560px) {
+  .kn-roll span,
+  .kn-nav__menu span,
+  .kn-mask.kn-c1 span,
+  .kn-mask.kn-c2 span,
+  .kn-live,
+  .kn-label,
+  .kn-label span,
+  .kn-row__i,
+  .kn-row__k,
+  .kn-more__i,
+  .kn-stats.kn-grid span,
+  .kn-pause,
+  .kn-mod__i,
+  .kn-mod__stack,
+  .kn-job__when,
+  .kn-job__when span,
+  .kn-clock span,
+  .kn-wrap.kn-foot span {
+    font-size: 12px !important;
+  }
+
+  .kn-nav__menu,
+  .kn-mail {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}

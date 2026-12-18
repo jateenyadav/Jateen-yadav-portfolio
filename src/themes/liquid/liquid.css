@@ -1801,3 +1801,12 @@ main {
 [data-mode='light'] .lq-mail {
   box-shadow: 0 20px 60px -16px rgba(255, 92, 16, 0.55);
 }
+
+
+/* spacing pass (phones): text floor 12px, tap targets at least 40px */
+@media (max-width: 560px) {
+  .lq-hero__meta span,
+  .lq-exp__when b {
+    font-size: 12px !important;
+  }
+}

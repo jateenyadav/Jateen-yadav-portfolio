@@ -2028,3 +2028,24 @@
     border-color: var(--ember-fill);
   }
 }
+
+
+/* spacing pass (phones): text floor 12px, tap targets at least 40px */
+@media (max-width: 560px) {
+  .nr-mask span,
+  .nr-live,
+  .nr-card__kind,
+  .nr-pause,
+  .nr-mod__log,
+  .nr-foot__clock span,
+  .nr-wrap.nr-foot__base span {
+    font-size: 12px !important;
+  }
+
+  .nr-skip,
+  .nr-link,
+  .nr-foot__mail {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}

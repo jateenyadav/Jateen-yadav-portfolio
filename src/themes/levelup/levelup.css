@@ -1415,3 +1415,35 @@
       6px 6px 0 var(--pink);
   }
 }
+
+/* spacing pass: the stat sheet's rows sat flush against the card edge */
+.lu-card.lu-sheet {
+  padding: 10px clamp(16px, 2.2vw, 24px);
+}
+
+
+/* spacing pass (phones): text floor 12px, tap targets at least 40px */
+@media (max-width: 560px) {
+  .lu-hud__lvl b,
+  .lu-btn.lu-btn--cyan.lu-btn--sm.lu-hud__menu,
+  .lu-player__hp span,
+  .lu-ticker__track li,
+  .lu-head__lvl,
+  .lu-card.lu-sheet dt,
+  .lu-stat__num small,
+  .lu-skill__code,
+  .lu-skill__equip,
+  .lu-quest__badge,
+  .lu-quest__no,
+  .lu-btn.lu-btn--sm,
+  .lu-btn.lu-btn--cyan.lu-btn--sm,
+  .lu-card.lu-side__item b,
+  .lu-log__stage,
+  .lu-tag.lu-tag--green,
+  .lu-tag.lu-tag--yellow,
+  .lu-tag.lu-tag--cyan,
+  .lu-tag.lu-tag--pink,
+  .lu-eyebrow {
+    font-size: 12px !important;
+  }
+}

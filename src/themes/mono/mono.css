@@ -1783,3 +1783,28 @@ button:hover > .m-arrow {
     margin-block: -14px;
   }
 }
+
+
+/* spacing pass (phones): text floor 12px, tap targets at least 40px */
+@media (max-width: 560px) {
+  .m-hero__meta span,
+  .m-card__year,
+  .m-card__chip,
+  .m-card__foot,
+  .m-tag {
+    font-size: 12px !important;
+  }
+
+  .m-nav__name,
+  .m-nav__icon,
+  .m-nav__more,
+  .m-sec__aside.m-link,
+  .m-social a,
+  .m-form input,
+  .m-foot__links button,
+  .m-foot__mail,
+  .m-foot__bye button {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}

@@ -1124,3 +1124,29 @@ html[data-mode='light'] .rt-sheet::after {
     padding-block: 13px;
   }
 }
+
+
+/* spacing pass (phones): text floor 12px, tap targets at least 40px */
+@media (max-width: 560px) {
+  .rt-bar__ph,
+  .rt-stamp {
+    font-size: 12px !important;
+  }
+
+  .rt-bar__me,
+  .rt-bar button,
+  .rt-bar__ph,
+  .rt-bar__cv,
+  .rt-cmd.rt-cmd--flat input,
+  .rt-cmd.rt-cmd--flat button,
+  .rt-archive a,
+  .rt-social a {
+    min-height: 40px;
+    min-width: 40px;
+  }
+
+  .rt-social a {
+    display: inline-flex;
+    align-items: center;
+  }
+}

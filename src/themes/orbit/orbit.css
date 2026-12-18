@@ -1542,3 +1542,25 @@ main {
 [data-mode='light'] .o-social a:hover {
   border-color: #e08600;
 }
+
+
+/* spacing pass (phones): text floor 12px, tap targets at least 40px */
+@media (max-width: 560px) {
+  .o-term.o-card__fx span,
+  .o-chips.o-chips--sm li {
+    font-size: 12px !important;
+  }
+
+  .o-top__me,
+  .o-top button,
+  .o-top__cv,
+  .o-rail button,
+  .o-head__aside.o-link,
+  .o-end__mail.o-rise a,
+  .o-end__mail.o-rise button,
+  .o-social.o-rise a,
+  .o-foot button {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}

@@ -1135,3 +1135,19 @@ html[data-mode='dark'] .bk-social a:hover {
     inset: -10px -3px;
   }
 }
+
+/* light: white on #ff6b4a was 2.82:1; a deeper coral keeps the look at 5.2:1 */
+html[data-mode='light'] .bk-btn:not(.bk-btn--ghost) {
+  background: #c2401f;
+}
+
+
+/* spacing pass (phones): text floor 12px, tap targets at least 40px */
+@media (max-width: 560px) {
+
+  .bk-nav__me,
+  .bk-card.bk-card--more a {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}

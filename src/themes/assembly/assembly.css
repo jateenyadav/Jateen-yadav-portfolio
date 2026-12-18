@@ -2240,3 +2240,58 @@ h3 {
     --tsw-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
   }
 }
+
+
+/* spacing pass (phones): text floor 12px, tap targets at least 40px */
+@media (max-width: 560px) {
+  .btn.btn--sm.btn--ink,
+  .stn__bar.mono span,
+  .stn__state,
+  .hero__model.mono,
+  .hero__label.mono dt,
+  .hero__label.mono dd,
+  .ok,
+  .print__meta.mono span,
+  .print__file,
+  .print__again,
+  .mono,
+  .ticker__item,
+  .plate__head.mono span,
+  .gauge__unit.mono,
+  .gauge__label.mono,
+  .mod__state.mono,
+  .mod__stack.mono,
+  .unit__bar.mono span,
+  .unit__bar-title,
+  .label__head.mono span,
+  .label__field.mono span,
+  .chip,
+  .btn.btn--sm.btn--accent,
+  .btn.btn--sm,
+  .bench__head.mono,
+  .paper__head.mono span,
+  .entry__when.mono,
+  .entry__state.mono.state--running,
+  .entry__state.mono.state--promoted,
+  .entry__state.mono.state--done,
+  .entry__state.mono.state--boot,
+  .paper__end.mono,
+  .email__hint.mono,
+  .accent,
+  .receipt__center,
+  .receipt__row span,
+  .footer.mono span,
+  .footer__top {
+    font-size: 12px !important;
+  }
+
+  .nav__mark,
+  .btn.btn--sm.btn--ink,
+  .print__again,
+  .btn.btn--sm.btn--accent,
+  .btn.btn--sm,
+  .email {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}

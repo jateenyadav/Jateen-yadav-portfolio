@@ -1197,3 +1197,27 @@ html[data-mode='light'] .fl-blob i {
   --tsw-accent: var(--lime);
   --tsw-shadow: 0 18px 40px -20px rgba(30, 28, 22, 0.35);
 }
+
+
+/* spacing pass (phones): text floor 12px, tap targets at least 40px */
+@media (max-width: 560px) {
+  .fl-hint.fl-fade,
+  .fl-spec.fl-rv dt,
+  .fl-exp__when,
+  .fl-exp__when b,
+  .fl-foot span {
+    font-size: 12px !important;
+  }
+
+  .fl-nav__me,
+  .fl-nav__cv {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
+
+@media (max-width: 560px) {
+  .fl-mail {
+    min-height: 44px !important;
+  }
+}

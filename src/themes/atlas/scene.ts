@@ -660,7 +660,8 @@ export function createAtlasScene(canvas: HTMLCanvasElement): AtlasScene | null {
         l.el.style.opacity = '0'
         continue
       }
-      l.el.style.opacity = w.toFixed(2)
+      // sqrt keeps half-weighted labels legible instead of washing out mid-flight
+      l.el.style.opacity = Math.min(1, Math.sqrt(w)).toFixed(2)
       l.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`
     }
 

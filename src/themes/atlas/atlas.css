@@ -1243,3 +1243,41 @@
     0 0 10px rgba(238, 242, 246, 0.9),
     0 0 3px rgba(238, 242, 246, 0.9);
 }
+
+/* spacing pass: phone hint sits on a panel instead of over the globe; labels stay legible */
+@media (max-width: 700px) {
+  .a-hint {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--panel);
+  }
+
+  .a-label small {
+    font-size: 12px;
+  }
+}
+
+.a-label small {
+  font-size: 12px;
+}
+
+:root[data-mode='dark'] .a-label b,
+:root[data-mode='dark'] .a-label small {
+  text-shadow:
+    0 0 3px rgba(5, 10, 18, 1),
+    0 1px 10px rgba(5, 10, 18, 0.95);
+}
+
+
+/* spacing pass (phones): text floor 12px, tap targets at least 40px */
+@media (max-width: 560px) {
+
+  .a-nav__me,
+  .a-nav__cv,
+  .a-mail {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}

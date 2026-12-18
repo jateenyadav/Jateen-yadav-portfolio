@@ -2619,3 +2619,12 @@ button:focus-visible .gl-roll__b {
   --tsw-accent: #8cc6a7;
   --tsw-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8);
 }
+
+
+/* spacing pass (phones): text floor 12px, tap targets at least 40px */
+@media (max-width: 560px) {
+  .gl-label__med span,
+  .gl-plaque__i {
+    font-size: 12px !important;
+  }
+}

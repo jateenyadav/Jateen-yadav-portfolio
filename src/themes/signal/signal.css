@@ -1123,3 +1123,30 @@ html[data-mode='light'] .sg-slot__glyph {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* spacing pass (phones): text floor 12px, tap targets at least 40px */
+@media (max-width: 560px) {
+  .sg-nav__read,
+  .sg-label.sg-fade span,
+  .sg-hero__roles.sg-fade span,
+  .sg-hint.sg-fade,
+  .sg-label__ch,
+  .sg-label.sg-rv span,
+  .sg-spec.sg-rv dt,
+  .sg-mod__code,
+  .sg-mod__log,
+  .sg-kicker.sg-rv,
+  .sg-chips.sg-rv li,
+  .sg-kicker,
+  .sg-log__when span,
+  .sg-log__when b,
+  .sg-foot.sg-rv span {
+    font-size: 12px !important;
+  }
+
+  .sg-nav__me {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}

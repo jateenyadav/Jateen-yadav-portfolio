@@ -929,3 +929,15 @@ html[data-mode='dark'] .prism[data-gl='wait'] .p-shot {
 html[data-mode='dark'] .prism .p-proj__status {
   color: #44d3a5;
 }
+
+
+/* spacing pass (phones): text floor 12px, tap targets at least 40px */
+@media (max-width: 560px) {
+
+  .p-nav__me,
+  .p-nav__cv,
+  .p-end__mail {
+    min-height: 40px;
+    min-width: 40px;
+  }
+}
