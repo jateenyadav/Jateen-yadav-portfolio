@@ -530,41 +530,53 @@ export default function NoirPage() {
     { scope: root },
   )
 
-  /* skills marquee: speed and skew follow the scroll velocity */
+  /* skills marquee: a steady drift; scrolling only speeds it up and leans it */
   useEffect(() => {
     const el = marquee.current
     if (!el || prefersReducedMotion()) return
     const rows = Array.from(el.querySelectorAll<HTMLElement>('.nr-marquee__row'))
     const state = rows.map((r, i) => ({ el: r, x: 0, dir: i % 2 ? 1 : -1, w: 0 }))
-    const measure = () => state.forEach((s) => (s.w = (s.el.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0))
+    /* one loop = distance from the first set to the second, so gaps and late fonts are counted */
+    const measure = () =>
+      state.forEach((s) => {
+        const [a, b] = s.el.children as unknown as HTMLElement[]
+        const w = a && b ? b.offsetLeft - a.offsetLeft : a?.offsetWidth ?? 0
+        if (w > 0) {
+          if (s.w) s.x = (s.x / s.w) * w
+          s.w = w
+        }
+      })
     measure()
     let vel = 0
+    let lastY = window.scrollY
     let skew = 0
     let boost = 1
-    const st = ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', onUpdate: (self) => (vel = self.getVelocity()) })
-    const skewTo = gsap.quickSetter(rows, 'skewX', 'deg')
+    let inView = true
+    const io = new IntersectionObserver(([e]) => (inView = e.isIntersecting), { rootMargin: '50% 0px' })
+    io.observe(el)
     const tick = (_t: number, dt: number) => {
-      vel *= 0.9
-      const target = gsap.utils.clamp(-14, 14, vel / -160)
-      skew += (target - skew) * 0.12
+      const step = Math.min(dt, 50) / 1000
+      const y = window.scrollY
+      const v = step ? (y - lastY) / step : 0
+      lastY = y
+      vel += (v - vel) * 0.2
+      if (!inView) return
+      const lean = pausedRef.current ? 0 : gsap.utils.clamp(-8, 8, vel / -220)
+      skew += (lean - skew) * 0.12
       boost += (1 + Math.min(1.5, Math.abs(vel) / 900) - boost) * 0.08
-      const sign = vel < -40 ? -1 : 1
-      if (!pausedRef.current) {
-        state.forEach((s) => {
-          if (!s.w) return
-          s.x += s.dir * sign * 55 * boost * (Math.min(dt, 50) / 1000)
-          s.x = gsap.utils.wrap(-s.w, 0, s.x)
-          s.el.style.transform = `translate3d(${s.x}px,0,0) skewX(${skew.toFixed(2)}deg)`
-        })
-      } else skewTo(0)
+      state.forEach((s) => {
+        if (!s.w) return
+        if (!pausedRef.current) s.x = gsap.utils.wrap(-s.w, 0, s.x + s.dir * 55 * boost * step)
+        s.el.style.transform = `translate3d(${s.x.toFixed(2)}px,0,0) skewX(${skew.toFixed(2)}deg)`
+      })
     }
     gsap.ticker.add(tick)
     const ro = new ResizeObserver(measure)
-    ro.observe(el)
+    state.forEach((s) => s.el.firstElementChild && ro.observe(s.el.firstElementChild))
     document.fonts?.ready.then(measure)
     return () => {
       gsap.ticker.remove(tick)
-      st.kill()
+      io.disconnect()
       ro.disconnect()
     }
   }, [])
