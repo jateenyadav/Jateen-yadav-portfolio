@@ -45,6 +45,8 @@ export type PrismScene = {
   setPlates: (plates: PlateSpec[]) => void
   /** Re-measure DOM boxes (after resize, fonts, layout change). */
   measure: () => void
+  /** Light or dark: recolours the backdrop, glass and the word plates live (no remount). */
+  setMode: (mode: 'light' | 'dark') => void
   dispose: () => void
 }
 
@@ -194,6 +196,7 @@ uniform vec3 uBase;
 uniform vec3 uC[4];
 uniform vec3 uP[4];
 uniform float uAspect;
+uniform float uLift;
 varying vec2 vUv;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main() {
@@ -206,8 +209,9 @@ void main() {
     col = mix(col, uC[i], f * 0.85);
   }
   // a soft top light and a faint floor shade keep it from looking flat
-  col += vec3(0.02) * smoothstep(-0.2, 1.0, p.y);
-  col -= vec3(0.025) * smoothstep(0.2, -1.2, p.y);
+  // (scaled down in dark mode, where these linear-space amounts would read as a grey band)
+  col += vec3(0.02 * uLift) * smoothstep(-0.2, 1.0, p.y);
+  col -= vec3(0.025 * uLift) * smoothstep(0.2, -1.2, p.y);
   col += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
@@ -252,7 +256,16 @@ type Plate = {
   key: string
 }
 
-export function createPrismScene(canvas: HTMLCanvasElement, opts: { onReady?: () => void } = {}): PrismScene | null {
+/** Backdrop per mode: base, then four colour pools (lens, torus, prism, sphere). */
+const LOOK = {
+  light: { base: '#eef0f4', pools: ['#a9bbff', '#ffd4c2', '#cfc2ff', '#bfeedd'], env: 1.0, lift: 1 },
+  // a dark studio: deep, saturated pools so the glass still has colour to bend, and a brighter room
+  // reflection so the glass edges catch light against the dark
+  dark: { base: '#0e1014', pools: ['#2b3b8c', '#66332a', '#41308a', '#1a5444'], env: 1.35, lift: 0.08 },
+} as const
+
+export function createPrismScene(canvas: HTMLCanvasElement, opts: { onReady?: () => void; mode?: 'light' | 'dark' } = {}): PrismScene | null {
+  let mode: 'light' | 'dark' = opts.mode ?? 'light'
   const small = window.innerWidth < 700
   const scene = new Scene()
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 60)
@@ -288,12 +301,12 @@ export function createPrismScene(canvas: HTMLCanvasElement, opts: { onReady?: ()
   const { renderer } = stage
   renderer.toneMapping = NeutralToneMapping
   renderer.toneMappingExposure = 1.0
-  renderer.setClearColor('#eef0f4')
+  renderer.setClearColor(LOOK[mode].base)
 
   const pmrem = new PMREMGenerator(renderer)
   const envRT = pmrem.fromScene(new RoomEnvironment(), 0.03)
   scene.environment = envRT.texture
-  scene.environmentIntensity = 1.0
+  scene.environmentIntensity = LOOK[mode].env
   pmrem.dispose()
 
   // background: soft colour pools that follow the glass, so refraction always has colour to bend
@@ -301,10 +314,11 @@ export function createPrismScene(canvas: HTMLCanvasElement, opts: { onReady?: ()
     vertexShader: BG_VERT,
     fragmentShader: BG_FRAG,
     uniforms: {
-      uBase: { value: new Color('#eef0f4') },
-      uC: { value: [new Color('#a9bbff'), new Color('#ffd4c2'), new Color('#cfc2ff'), new Color('#bfeedd')] },
+      uBase: { value: new Color(LOOK[mode].base) },
+      uC: { value: LOOK[mode].pools.map((c) => new Color(c)) },
       uP: { value: [0, 0, 0, 0].map(() => new Color(0, 0, 0.5)) },
       uAspect: { value: 1 },
+      uLift: { value: LOOK[mode].lift },
     },
     depthWrite: false,
   })
@@ -469,7 +483,8 @@ export function createPrismScene(canvas: HTMLCanvasElement, opts: { onReady?: ()
       p.w = r.width
       p.h = r.height
       if (p.spec.kind === 'word') {
-        const key = `${Math.round(r.width)}x${Math.round(r.height)}|${getComputedStyle(p.spec.el).fontSize}`
+        const cs = getComputedStyle(p.spec.el)
+        const key = `${Math.round(r.width)}x${Math.round(r.height)}|${cs.fontSize}|${cs.getPropertyValue('--ink').trim()}`
         if (key !== p.key && r.width > 0) {
           p.key = key
           p.tex?.dispose()
@@ -648,6 +663,20 @@ export function createPrismScene(canvas: HTMLCanvasElement, opts: { onReady?: ()
       opts.onReady?.()
     },
     measure,
+    setMode(next) {
+      if (next === mode) return
+      mode = next
+      const look = LOOK[mode]
+      renderer.setClearColor(look.base)
+      ;(bgMat.uniforms.uBase.value as Color).set(look.base)
+      ;(bgMat.uniforms.uC.value as Color[]).forEach((c, i) => c.set(look.pools[i]))
+      scene.environmentIntensity = look.env
+      bgMat.uniforms.uLift.value = look.lift
+      // the drawn LifeOS card was redrawn by the page; push it to the GPU again
+      for (const p of plates) if (p.spec.kind === 'canvas' && p.tex) p.tex.needsUpdate = true
+      // word plates are keyed on --ink, so they redraw in the new colour
+      measure()
+    },
     dispose() {
       disposed = true
       window.removeEventListener('pointermove', onMove)

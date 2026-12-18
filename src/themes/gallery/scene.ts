@@ -50,6 +50,8 @@ export type HallApi = {
   focus: (i: number | null, panel?: number) => void
   /** the dolly-in after the preloader */
   intro: (duration?: number) => void
+  /** light (white cube) or dark (the gallery at night): swaps the room's colours live */
+  setMode: (mode: 'light' | 'dark') => void
   dispose: () => void
 }
 
@@ -99,6 +101,7 @@ uniform vec4 uItems[COUNT];
 uniform float uLight[COUNT];
 uniform vec3 uCam;
 uniform float uR;
+uniform float uNight;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float sdBox(vec2 p, vec2 b){ vec2 d = abs(p) - b; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
 `
@@ -111,8 +114,9 @@ void main(){
   float th = atan(vPos.x, -vPos.z);
   float s = th * uR;
   float y = vPos.y;
-  vec3 plaster = vec3(0.835, 0.827, 0.800);
-  vec3 warm = vec3(1.0, 0.955, 0.875);
+  // night: charcoal plaster, the wall-washers read as warm pools in the dark
+  vec3 plaster = mix(vec3(0.835, 0.827, 0.800), vec3(0.098, 0.096, 0.091), uNight);
+  vec3 warm = mix(vec3(1.0, 0.955, 0.875), vec3(1.0, 0.9, 0.76), uNight);
   float lit = 0.0;
   float shade = 0.0;
   for (int i = 0; i < COUNT; i++) {
@@ -130,15 +134,15 @@ void main(){
     float sd = sdBox(q - vec2(0.0, -0.13), vec2(it.z, it.w));
     shade += (1.0 - smoothstep(-0.04, 0.42, sd)) * 0.2;
   }
-  vec3 col = plaster + warm * lit * 0.21;
+  vec3 col = plaster + warm * lit * mix(0.21, 0.17, uNight);
   col *= 1.0 - min(shade, 0.35);
   // contact shade near the floor, the shadow gap at the top
   col *= mix(0.9, 1.0, smoothstep(0.0, 0.9, y));
   col *= mix(0.72, 1.0, smoothstep(uTop + 0.02, uTop - 0.25, y));
   // a slim skirting
-  col = mix(col, vec3(0.74, 0.72, 0.68), step(y, 0.08));
+  col = mix(col, mix(vec3(0.74, 0.72, 0.68), vec3(0.05, 0.05, 0.047), uNight), step(y, 0.08));
   float dist = length(vPos - uCam);
-  col = mix(col, vec3(0.86, 0.85, 0.82), smoothstep(9.0, 26.0, dist) * 0.55);
+  col = mix(col, mix(vec3(0.86, 0.85, 0.82), vec3(0.06, 0.06, 0.056), uNight), smoothstep(9.0, 26.0, dist) * 0.55);
   col += (hash(vPos.xy * 97.0 + vPos.z) - 0.5) * 0.012;
   gl_FragColor = vec4(col, 1.0);
 }`
@@ -151,21 +155,21 @@ void main(){
   float r = length(vPos.xz);
   float th = atan(vPos.x, -vPos.z);
   float near = max(uR - r, 0.0);
-  vec3 col = vec3(0.70, 0.68, 0.64);
+  vec3 col = mix(vec3(0.70, 0.68, 0.64), vec3(0.068, 0.066, 0.062), uNight);
   col *= mix(0.83, 1.0, smoothstep(uR * 0.15, uR, r));
-  vec3 warm = vec3(1.0, 0.95, 0.86);
+  vec3 warm = mix(vec3(1.0, 0.95, 0.86), vec3(1.0, 0.9, 0.76), uNight);
   for (int i = 0; i < COUNT; i++) {
     vec4 it = uItems[i];
     float ds = (th - it.x) * uR;
     float pool = exp(-(ds * ds) / (it.z * it.z * 2.2)) * exp(-(near * near) / 3.2);
-    col += warm * pool * 0.1 * uLight[i];
+    col += warm * pool * mix(0.1, 0.13, uNight) * uLight[i];
     // the work's own colour, smeared on the polished floor in front of it
     float streak = (1.0 - smoothstep(it.z * 0.55, it.z * 1.05, abs(ds))) * smoothstep(0.08, 0.7, near) * exp(-near * 0.55);
-    col = mix(col, uTint[i], streak * 0.28);
+    col = mix(col, uTint[i] * mix(1.0, 0.55, uNight), streak * mix(0.28, 0.34, uNight));
   }
   col *= 1.0 - 0.22 * exp(-near * 7.0);
   float dist = length(vPos - uCam);
-  col = mix(col, vec3(0.80, 0.79, 0.76), smoothstep(8.0, 24.0, dist) * 0.5);
+  col = mix(col, mix(vec3(0.80, 0.79, 0.76), vec3(0.05, 0.05, 0.047), uNight), smoothstep(8.0, 24.0, dist) * 0.5);
   col += (hash(vPos.xz * 61.0) - 0.5) * 0.014;
   gl_FragColor = vec4(col, 1.0);
 }`
@@ -173,11 +177,12 @@ void main(){
 const CEIL_FRAG = `precision highp float;
 varying vec3 vPos;
 uniform float uR;
+uniform float uNight;
 void main(){
   float r = length(vPos.xz);
-  vec3 col = vec3(0.80, 0.79, 0.76);
+  vec3 col = mix(vec3(0.80, 0.79, 0.76), vec3(0.045, 0.045, 0.043), uNight);
   float track = 1.0 - smoothstep(0.03, 0.07, abs(r - (uR - 1.5)));
-  col = mix(col, vec3(0.16), track * 0.85);
+  col = mix(col, mix(vec3(0.16), vec3(0.11, 0.105, 0.1), uNight), track * 0.85);
   col *= mix(0.9, 1.0, smoothstep(0.0, uR, r));
   gl_FragColor = vec4(col, 1.0);
 }`
@@ -288,11 +293,13 @@ export function createHall(o: Opts): HallApi | null {
   const light = new Float32Array(count).fill(1)
   const tint = Array.from({ length: count }, () => new Vector3(0.6, 0.58, 0.55))
   const cam = new Vector3()
+  const night = { value: 0 }
   const common = {
     uItems: { value: items },
     uLight: { value: light },
     uCam: { value: cam },
     uR: { value: R },
+    uNight: night,
   }
 
   const wallMat = new ShaderMaterial({
@@ -314,7 +321,7 @@ export function createHall(o: Opts): HallApi | null {
   floor.rotation.x = -Math.PI / 2
   scene.add(floor)
 
-  const ceilMat = new ShaderMaterial({ vertexShader: WALL_VERT, fragmentShader: CEIL_FRAG, uniforms: { uR: { value: R } }, side: DoubleSide })
+  const ceilMat = new ShaderMaterial({ vertexShader: WALL_VERT, fragmentShader: CEIL_FRAG, uniforms: { uR: { value: R }, uNight: night }, side: DoubleSide })
   const ceil = new Mesh(new CircleGeometry(R, 160), ceilMat)
   ceil.rotation.x = Math.PI / 2
   ceil.position.y = WALL_H
@@ -703,6 +710,16 @@ export function createHall(o: Opts): HallApi | null {
       focusTo = i === null ? 0 : 1
       focusStart = performance.now()
       focusDur = i === null ? 1100 : 1500
+      stage.invalidate()
+    },
+    setMode: (mode) => {
+      const v = mode === 'dark' ? 1 : 0
+      if (night.value === v) return
+      night.value = v
+      fixtureMat.color.setHex(v ? 0x171716 : 0x262624)
+      stage.renderer.setClearColor(v ? 0x0e0e0d : 0xd8d6cf, 1)
+      // draw now, so a view transition snapshot already shows the new room
+      stage.renderer.render(scene, camera)
       stage.invalidate()
     },
     intro: (duration = 2600) => {

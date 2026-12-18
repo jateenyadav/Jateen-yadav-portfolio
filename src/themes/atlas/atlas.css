@@ -1056,3 +1056,190 @@
     margin-block: -12px;
   }
 }
+
+/* ------------------------------------------------------------------ light mode
+   The same atlas printed on paper: a pale chart-blue sea, land in navy ink,
+   routes in a deeper amber. The scene recolours itself (scene.ts setMode). */
+
+:root[data-skin='atlas'][data-mode='light'] {
+  --bg: #eef2f6;
+  --ink: #0c1a2e;
+  --mute: #4a5d78;
+  --soft: #56687f;
+  --line: rgba(24, 52, 98, 0.14);
+  --amber: #9c5800;
+  --blue: #2a63d4;
+  --panel: rgba(251, 252, 254, 0.88);
+  color-scheme: light;
+}
+
+:root[data-skin='atlas'][data-mode='light'] ::selection {
+  background: #ffc94d;
+  color: #0c1a2e;
+}
+
+:root[data-skin='atlas'][data-mode='light'] .tsw {
+  --tsw-bg: #fbfcfe;
+  --tsw-fg: #0c1a2e;
+  --tsw-muted: rgba(12, 26, 46, 0.6);
+  --tsw-line: rgba(24, 52, 98, 0.16);
+  --tsw-accent: #e08a00;
+  --tsw-shadow: 0 18px 40px -20px rgba(24, 52, 98, 0.35);
+}
+
+:root[data-mode='light'] .a-nav {
+  background: linear-gradient(rgba(238, 242, 246, 0.94) 55%, rgba(238, 242, 246, 0));
+}
+
+/* filled amber stays the bright signal colour; text on it stays dark */
+:root[data-mode='light'] .a-nav__cv,
+:root[data-mode='light'] .a-btn:not(.a-btn--ghost),
+:root[data-mode='light'] .a-leg__top em {
+  background: #ffb000;
+  color: #1a1100;
+}
+
+:root[data-mode='light'] .a-nav__clock i,
+:root[data-mode='light'] .a-pin i {
+  background: #f0a000;
+  box-shadow: 0 0 0 4px rgba(224, 138, 0, 0.2);
+}
+
+:root[data-mode='light'] .a-btn--ghost {
+  box-shadow: inset 0 0 0 1px rgba(12, 26, 46, 0.26);
+  background: rgba(251, 252, 254, 0.6);
+}
+
+:root[data-mode='light'] .a-hero__line,
+:root[data-mode='light'] .a-mods__tag,
+:root[data-mode='light'] .a-leg__co {
+  color: #2a3b55;
+}
+
+:root[data-mode='light'] .a-statement,
+:root[data-mode='light'] .a-proj__sum {
+  color: #1b2b44;
+}
+
+:root[data-mode='light'] .a-pin {
+  color: var(--amber);
+}
+
+:root[data-mode='light'] .a-proj__head span {
+  background: rgba(42, 99, 212, 0.1);
+  color: #1d4fae;
+}
+
+:root[data-mode='light'] .a-proj__stack {
+  color: #1d4fae;
+}
+
+:root[data-mode='light'] .a-card {
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 30px 60px -36px rgba(24, 52, 98, 0.3);
+}
+
+:root[data-mode='light'] .a-proj__media {
+  background: #dfe6ef;
+}
+
+:root[data-mode='light'] .a-social a {
+  box-shadow: inset 0 0 0 1px rgba(12, 26, 46, 0.22);
+  background: rgba(251, 252, 254, 0.7);
+}
+
+:root[data-mode='light'] .a-social a:hover {
+  box-shadow: inset 0 0 0 1px var(--amber);
+}
+
+/* globe labels: ink with a paper halo so they read over the dots */
+:root[data-mode='light'] .a-label {
+  border-left-color: rgba(200, 120, 0, 0.75);
+}
+
+:root[data-mode='light'] .a-label[data-place='radaur'] {
+  border-right-color: rgba(200, 120, 0, 0.75);
+}
+
+:root[data-mode='light'] .a-label b {
+  color: var(--ink);
+  text-shadow:
+    0 0 6px rgba(238, 242, 246, 0.95),
+    0 0 2px rgba(238, 242, 246, 1);
+}
+
+:root[data-mode='light'] .a-label small {
+  color: var(--amber);
+  text-shadow:
+    0 0 6px rgba(238, 242, 246, 0.95),
+    0 0 2px rgba(238, 242, 246, 1);
+}
+
+/* LifeOS card */
+:root[data-mode='light'] .a-lifeos {
+  background:
+    radial-gradient(circle at 80% 20%, rgba(255, 176, 0, 0.22), transparent 50%),
+    radial-gradient(circle at 10% 90%, rgba(77, 141, 255, 0.2), transparent 55%),
+    #e3eaf3;
+}
+
+:root[data-mode='light'] .a-lifeos__phone {
+  background: #fff;
+  box-shadow:
+    0 0 0 5px #0c1a2e,
+    0 20px 40px -18px rgba(24, 52, 98, 0.45);
+}
+
+:root[data-mode='light'] .a-lifeos__row {
+  background: #eef2f6;
+}
+
+:root[data-mode='light'] .a-lifeos__row i {
+  background: #f0a000;
+}
+
+:root[data-mode='light'] .a-lifeos__row:nth-child(odd) i {
+  background: var(--blue);
+}
+
+:root[data-mode='light'] .a-lifeos__side strong {
+  color: var(--ink);
+}
+
+/* no-WebGL fallback globe, printed */
+:root[data-mode='light'] .atlas[data-gl='off'] .a-fallback {
+  background:
+    radial-gradient(circle at 60% 40%, #e08a00 0 0.7%, rgba(224, 138, 0, 0.3) 1%, transparent 3.2%),
+    radial-gradient(circle, rgba(23, 56, 102, 0.5) 1px, transparent 1.6px) 0 0 / 11px 11px,
+    radial-gradient(circle at 34% 28%, #f6f9fc, #e4ebf3 58%, #d3deea);
+  box-shadow:
+    inset -30px -40px 80px rgba(24, 52, 98, 0.12),
+    inset 0 0 0 1px rgba(42, 99, 212, 0.3),
+    0 0 60px 6px rgba(143, 176, 224, 0.4);
+}
+
+:root[data-mode='light'] .atlas[data-gl='off'] .a-fallback::before,
+:root[data-mode='light'] .atlas[data-gl='off'] .a-fallback::after {
+  border-top-color: rgba(217, 130, 0, 0.9);
+}
+
+/* phone: text sits over the globe, so it gets a paper halo instead of a dark one */
+@media (max-width: 700px) {
+  :root[data-mode='light'] .a-hero__line {
+    text-shadow: 0 1px 12px rgba(238, 242, 246, 0.95);
+  }
+
+  :root[data-mode='light'] .a-h2 {
+    text-shadow: 0 2px 24px rgba(238, 242, 246, 0.9);
+  }
+}
+
+/* lines that can sit over the dotted land get a paper halo */
+:root[data-mode='light'] .a-lede,
+:root[data-mode='light'] .a-hero__line,
+:root[data-mode='light'] .a-hint {
+  text-shadow:
+    0 0 10px rgba(238, 242, 246, 0.9),
+    0 0 3px rgba(238, 242, 246, 0.9);
+}

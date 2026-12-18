@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { THEMES, themeById } from './registry'
 import type { SurpriseInfo } from './surprise'
 import ThemeIcon from './ThemeIcon'
+import { toggleMode, useColorMode } from './mode'
 
 type Origin = { x: number; y: number }
 type Props = {
@@ -21,6 +22,8 @@ export default function ThemeSwitcher({ current, surprise, onSelect, onSurprise,
   const root = useRef<HTMLDivElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const lookButton = useRef<HTMLButtonElement>(null)
+  const modeButton = useRef<HTMLButtonElement>(null)
+  const mode = useColorMode()
   const menuId = useId()
 
   // Shrink to an icon while the visitor scrolls down (it floats over content), grow back on the way up.
@@ -81,7 +84,7 @@ export default function ThemeSwitcher({ current, surprise, onSelect, onSurprise,
       {open && (
         <div className="tsw__panel" id={menuId} role="menu" aria-label="Choose a theme" data-lenis-prevent>
           <p className="tsw__title">Theme</p>
-          {THEMES.map((t) => (
+          {THEMES.map((t, i) => (
             <button
               key={t.id}
               type="button"
@@ -90,6 +93,9 @@ export default function ThemeSwitcher({ current, surprise, onSelect, onSurprise,
               className="tsw__opt"
               onClick={() => pick(t.id)}
             >
+              <span className="tsw__no" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
               <span className="tsw__swatch" aria-hidden="true" style={{ ['--s1' as string]: t.swatch[0] }}>
                 <ThemeIcon id={t.id} bg={t.swatch[0]} ink={t.swatch[1]} accent={t.swatch[2]} />
               </span>
@@ -127,6 +133,25 @@ export default function ThemeSwitcher({ current, surprise, onSelect, onSurprise,
             <span className="tsw__label">New look</span>
           </button>
         )}
+        <button
+          ref={modeButton}
+          type="button"
+          className="tsw__btn tsw__btn--mode"
+          aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={mode === 'dark' ? 'Light mode' : 'Dark mode'}
+          onClick={() => toggleMode(centre(modeButton.current))}
+        >
+          <svg className="tsw__mode" viewBox="0 0 24 24" aria-hidden="true" data-mode={mode}>
+            <mask id="tsw-moon">
+              <rect width="24" height="24" fill="#fff" />
+              <circle className="tsw__mode-bite" cx="24" cy="2" r="8" fill="#000" />
+            </mask>
+            <circle className="tsw__mode-core" cx="12" cy="12" r="5" mask="url(#tsw-moon)" fill="currentColor" />
+            <g className="tsw__mode-rays" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M12 1.5v2.2M12 20.3v2.2M1.5 12h2.2M20.3 12h2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5" />
+            </g>
+          </svg>
+        </button>
         <button
           ref={button}
           type="button"

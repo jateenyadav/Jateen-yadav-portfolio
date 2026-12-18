@@ -1,4 +1,4 @@
-import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, PerspectiveCamera, Points, Scene, ShaderMaterial, Sphere, Vector3 } from 'three'
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, LinearSRGBColorSpace, NormalBlending, PerspectiveCamera, Points, Scene, ShaderMaterial, Sphere, Vector3 } from 'three'
 import { createStage, type Stage } from '../../shared/stage'
 import { makeShape, rng, type ShapeId } from './shapes'
 
@@ -11,6 +11,8 @@ import { makeShape, rng, type ShapeId } from './shapes'
 export type Formation = {
   shape: ShapeId
   colors: [string, string]
+  /** Light mode: the same pair as deep inks, laid on paper with normal blending. */
+  ink: [string, string]
   /** Constant spin around Y in rad/s (globe, solar). */
   spin?: number
   /** Base yaw. */
@@ -18,7 +20,7 @@ export type Formation = {
   scale?: number
 }
 
-export type SignalScene = { dispose: () => void; invalidate: () => void }
+export type SignalScene = { dispose: () => void; invalidate: () => void; setLight: (light: boolean) => void }
 
 const VERT = /* glsl */ `
 attribute vec3 aA;
@@ -30,6 +32,7 @@ uniform vec3 uOffA, uOffB;
 uniform vec3 uPtr;
 uniform float uPtrR, uPtrS;
 uniform vec3 uA1, uA2, uB1, uB2;
+uniform float uLight;
 varying vec3 vCol;
 varying float vAlpha;
 
@@ -71,11 +74,13 @@ void main() {
   vAlpha = (0.8 / (1.0 + coc * coc * 2.5)) * (0.6 + 0.4 * aRnd.w);
   vec3 ca = aRnd.w < 0.2 ? uA2 : uA1;
   vec3 cb = aRnd.w < 0.2 ? uB2 : uB1;
-  vCol = mix(ca, cb, t) * (1.0 + push * 2.2 + swirl * 0.4);
+  // dark: light is added, so a push brightens; light: ink is laid down, so a push deepens it
+  vCol = uLight > 0.5 ? mix(ca, cb, t) * (1.0 - push * 0.35 - swirl * 0.15) : mix(ca, cb, t) * (1.0 + push * 2.2 + swirl * 0.4);
 }
 `
 
 const FRAG = /* glsl */ `
+uniform float uLight, uInk;
 varying vec3 vCol;
 varying float vAlpha;
 void main() {
@@ -84,7 +89,7 @@ void main() {
   if (d > 1.0) discard;
   float a = (1.0 - d);
   a *= a;
-  gl_FragColor = vec4(vCol * a * vAlpha, 1.0);
+  gl_FragColor = uLight > 0.5 ? vec4(vCol, a * vAlpha * uInk) : vec4(vCol * a * vAlpha, 1.0);
 }
 `
 
@@ -98,6 +103,8 @@ export function createSignalScene(
     layout: (w: number, h: number) => { x: number; y: number; size: number }
     font: string
     onStage?: (i: number) => void
+    /** Start in light mode (ink on paper). */
+    light?: boolean
   },
 ): SignalScene | null {
   const small = window.innerWidth < 700
@@ -123,15 +130,22 @@ export function createSignalScene(
   targets.forEach((t, i) => geo.setAttribute(`t${i}`, t))
   geo.boundingSphere = new Sphere(new Vector3(), 100) // never frustum-culled
 
-  const cols = formations.map((f) => f.colors.map((c) => new Color(c)) as [Color, Color])
+  const glow = formations.map((f) => f.colors.map((c) => new Color(c)) as [Color, Color])
+  // inks are used as written (no sRGB→linear), so the dots land on the paper as the hex reads
+  const inks = formations.map((f) => f.ink.map((c) => new Color().setStyle(c, LinearSRGBColorSpace)) as [Color, Color])
+  let light = Boolean(opts.light)
+  let cols = light ? inks : glow
+  const BG = { dark: 0x07080c, light: 0xf1f2f4 }
   const mat = new ShaderMaterial({
     vertexShader: VERT,
     fragmentShader: FRAG,
     transparent: true,
     depthWrite: false,
     depthTest: false,
-    blending: AdditiveBlending,
+    blending: light ? NormalBlending : AdditiveBlending,
     uniforms: {
+      uLight: { value: light ? 1 : 0 },
+      uInk: { value: 0.75 },
       uMix: { value: 0 },
       uTime: { value: 0 },
       uSize: { value: small ? 0.015 : 0.012 },
@@ -193,6 +207,14 @@ export function createSignalScene(
   window.addEventListener('blur', onLeave)
 
   let from = -1
+  const bindColours = () => {
+    const i = Math.max(0, from)
+    const j = Math.min(last, i + 1)
+    mat.uniforms.uA1.value = cols[i][0]
+    mat.uniforms.uA2.value = cols[i][1]
+    mat.uniforms.uB1.value = cols[j][0]
+    mat.uniforms.uB2.value = cols[j][1]
+  }
   let tilt = { x: 0, y: 0 }
   const last = formations.length - 1
 
@@ -207,12 +229,9 @@ export function createSignalScene(
       if (still) blend = blend < 0.5 ? 0 : 1
       if (i !== from) {
         from = i
+        bindColours()
         geo.setAttribute('aA', targets[i])
         geo.setAttribute('aB', targets[Math.min(last, i + 1)])
-        mat.uniforms.uA1.value = cols[i][0]
-        mat.uniforms.uA2.value = cols[i][1]
-        mat.uniforms.uB1.value = cols[Math.min(last, i + 1)][0]
-        mat.uniforms.uB2.value = cols[Math.min(last, i + 1)][1]
       }
       opts.onStage?.(Math.round(s))
       const fa = formations[i]
@@ -256,11 +275,21 @@ export function createSignalScene(
     mat.dispose()
     return null
   }
-  st.renderer.setClearColor(0x07080c, 1)
+  st.renderer.setClearColor(light ? BG.light : BG.dark, 1)
   relayout(st.width(), st.height())
 
   return {
     invalidate: () => st.invalidate(),
+    setLight: (on) => {
+      if (on === light) return
+      light = on
+      cols = light ? inks : glow
+      bindColours()
+      mat.uniforms.uLight.value = light ? 1 : 0
+      mat.blending = light ? NormalBlending : AdditiveBlending
+      st.renderer.setClearColor(light ? BG.light : BG.dark, 1)
+      st.invalidate()
+    },
     dispose: () => {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerdown', onMove)

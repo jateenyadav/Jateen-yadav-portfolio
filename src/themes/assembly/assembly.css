@@ -2118,3 +2118,125 @@ h3 {
     margin-block: -13px;
   }
 }
+
+/* ------------------------------------------------------ dark mode
+   The same print shop after hours: carbon-black stock, bone-white ink, the same safety orange.
+   Prints that come off the line (the portrait, the dispatch ticket) stay light paper on the dark
+   desk, the way a real print would. A surprise look brings its own complete palette and tone, so
+   everything here is scoped to :not([data-surprise]): the surprise wins while it is on, and the
+   saved mode applies again as soon as the visitor goes back to the original look. Screen only. */
+
+@media screen {
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) {
+    --paper: #141413;
+    --paper-2: #1c1c1a;
+    --sheet: #20201e;
+    --ink: #efede6;
+    --ink-2: #b8b5ab;
+    --ink-3: #8f8c82;
+    --rule: rgba(239, 237, 230, 0.16);
+    --accent: #ff5a26;
+    --ok: #3cc97a;
+    color-scheme: dark;
+  }
+
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) body {
+    background-image: radial-gradient(rgba(239, 237, 230, 0.075) 1px, transparent 1.2px);
+  }
+
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) .nav {
+    background: rgba(20, 20, 19, 0.9);
+  }
+
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) .stn__state i {
+    box-shadow: 0 0 0 3px rgba(60, 201, 122, 0.2);
+  }
+
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) .rail__stn.is-active .rail__led {
+    box-shadow: 0 0 0 4px rgba(255, 90, 38, 0.28);
+  }
+
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) .xhair.is-hover .xhair__ring {
+    background: rgba(255, 90, 38, 0.12);
+  }
+
+  /* text that sits on the orange stays black, as on the light stock */
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) ::selection {
+    color: #141413;
+  }
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) :is(.nav__mark:hover, .xhair.is-hover .xhair__label, .btn--ink:hover, .btn--accent:not(:hover), .phone__card--accent, .email:hover) {
+    color: #141413;
+  }
+
+  /* the portrait is a light print lying on the dark desk (light dots on black would print a negative) */
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) .print__sheet {
+    --ink: #141413;
+    --paper: #efede6;
+    --sheet: #f8f6f0;
+    --rule: rgba(20, 20, 19, 0.16);
+    box-shadow: 0 0 0 1px rgba(239, 237, 230, 0.06), 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+  }
+  /* crop and registration marks are on the page, not on the sheet: page ink */
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) .print__sheet :is(.crop, .reg) {
+    --ink: #efede6;
+  }
+
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) .mod.is-running .mod__led {
+    box-shadow: 0 0 0 4px rgba(60, 201, 122, 0.22);
+  }
+
+  /* the module log is a terminal: black glass with a hairline, not a bone-white slab */
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) .mod__log {
+    background: #0b0b0a;
+    color: #d9d6cb;
+    box-shadow: inset 0 0 0 1px rgba(239, 237, 230, 0.1);
+  }
+
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) .stamp {
+    mix-blend-mode: normal;
+  }
+
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) .scan__head {
+    box-shadow: 0 0 18px 4px rgba(255, 90, 38, 0.5);
+  }
+
+  /* the phone stays a black handset, outlined so it reads on the dark stock */
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) :is(.phone, .phone__notch) {
+    background: #0a0a09;
+  }
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) .phone {
+    box-shadow:
+      0 0 0 1px rgba(239, 237, 230, 0.16),
+      18px 22px 0 -4px rgba(0, 0, 0, 0.5);
+  }
+
+  /* the service log: dark ledger paper, the running rows banded in a deep green */
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) .paper {
+    background: #1b1b19;
+    box-shadow:
+      0 0 0 1px rgba(239, 237, 230, 0.06),
+      0 30px 60px -36px rgba(0, 0, 0, 0.8);
+  }
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) .entry:nth-child(even) {
+    background: #1a2a20;
+  }
+
+  /* the printer slot is a black slit; the ticket coming out of it is white paper */
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) .slot {
+    background: #050505;
+    box-shadow: inset 0 0 0 1px rgba(239, 237, 230, 0.14);
+  }
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) .receipt {
+    --ink: #141413;
+    --ink-2: #4f4e49;
+    --ink-3: #6f6d65;
+    --rule: rgba(20, 20, 19, 0.16);
+    box-shadow: 0 24px 40px -28px rgba(0, 0, 0, 0.9);
+  }
+
+  :root[data-skin='assembly'][data-mode='dark']:not([data-surprise]) .tsw {
+    --tsw-muted: rgba(20, 20, 19, 0.62);
+    --tsw-line: rgba(20, 20, 19, 0.14);
+    --tsw-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
+  }
+}

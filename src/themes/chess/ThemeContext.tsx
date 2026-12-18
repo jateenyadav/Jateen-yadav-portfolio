@@ -1,39 +1,25 @@
-// Original dark / light toggle of the chess portfolio — logic unchanged.
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-
-type Mode = 'dark' | 'light'
+// The chess portfolio's dark / light toggle, now driven by the site-wide mode (src/theme/mode.ts):
+// its own button and the floating switcher's sun/moon stay in step.
+import { createContext, useCallback, useContext, useEffect, type ReactNode } from 'react'
+import { toggleMode, useColorMode, type Mode } from '../../theme/mode'
 
 const ThemeContext = createContext<{ theme: Mode; toggleTheme: () => void }>({
   theme: 'dark',
   toggleTheme: () => {},
 })
 
-const getInitialTheme = (): Mode => {
-  if (typeof window === 'undefined') return 'dark'
-
-  const stored = window.localStorage.getItem('theme')
-  if (stored === 'light' || stored === 'dark') return stored
-
-  const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
-
-  return prefersLight ? 'light' : 'dark'
-}
-
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  const [theme, setTheme] = useState<Mode>(getInitialTheme)
+  const theme = useColorMode()
 
+  // the chess CSS keys off [data-theme]
   useEffect(() => {
-    const root = document.documentElement
-    root.setAttribute('data-theme', theme)
-    window.localStorage.setItem('theme', theme)
+    document.documentElement.setAttribute('data-theme', theme)
   }, [theme])
 
   // Leaving the chess skin: drop its dark/light attribute so other skins start clean.
   useEffect(() => () => document.documentElement.removeAttribute('data-theme'), [])
 
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
-  }, [])
+  const toggleTheme = useCallback(() => toggleMode(), [])
 
   return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>
 }

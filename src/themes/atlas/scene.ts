@@ -10,6 +10,7 @@ import {
   InstancedBufferAttribute,
   InstancedMesh,
   Mesh,
+  NormalBlending,
   Object3D,
   PerspectiveCamera,
   Points,
@@ -20,6 +21,7 @@ import {
   SphereGeometry,
   TubeGeometry,
   Vector3,
+  Vector4,
 } from 'three'
 import { createStage, type StageFrame } from '../../shared/stage'
 import { LAND, LAND_H, LAND_W } from './land'
@@ -36,6 +38,7 @@ export type AtlasScene = {
   setStops: (stops: Stop[]) => void
   setLabels: (els: Record<string, HTMLElement>) => void
   measure: () => void
+  setMode: (mode: 'light' | 'dark') => void
   dispose: () => void
 }
 
@@ -94,6 +97,7 @@ const DOT_FRAG = /* glsl */ `
 uniform vec3 uDim;
 uniform vec3 uLit;
 uniform vec3 uHotC;
+uniform vec3 uFade;
 uniform float uTime;
 uniform float uIntro;
 varying float vLight;
@@ -105,7 +109,7 @@ void main() {
   vec3 c = mix(uDim, uLit, smoothstep(-0.35, 0.85, vLight));
   c *= 0.86 + 0.14 * sin(uTime * 1.7 + vSeed * 91.0);
   c = mix(c, uHotC, vHot);
-  c *= 0.25 + 0.75 * smoothstep(0.0, 0.45, vFace);
+  c = mix(uFade, c, 0.25 + 0.75 * smoothstep(0.0, 0.45, vFace));
   gl_FragColor = vec4(c, 1.0);
   #include <colorspace_fragment>
 }`
@@ -123,24 +127,27 @@ const OCEAN_FRAG = /* glsl */ `
 uniform vec3 uDeep;
 uniform vec3 uRim;
 uniform vec3 uLight;
+uniform vec4 uShade; // base, gain, rim added, rim mixed
 varying vec3 vN;
 varying vec3 vV;
 void main() {
   float f = pow(1.0 - max(dot(vN, vV), 0.0), 3.0);
   float l = smoothstep(-0.4, 1.0, dot(vN, uLight));
-  vec3 c = uDeep * (0.6 + 0.6 * l) + uRim * f * 0.42;
+  vec3 c = uDeep * (uShade.x + uShade.y * l) + uRim * f * uShade.z;
+  c = mix(c, uRim, f * uShade.w);
   gl_FragColor = vec4(c, 1.0);
   #include <colorspace_fragment>
 }`
 const ATMO_FRAG = /* glsl */ `
 uniform vec3 uRim;
+uniform float uNorm;
 varying vec3 vN;
 varying vec3 vV;
 void main() {
   // back faces: 0 at the outer edge of the halo, ~0.5 where it meets the globe
   float d = -dot(vN, vV);
   float a = pow(clamp(d / 0.52, 0.0, 1.0), 5.0);
-  gl_FragColor = vec4(uRim * a * 0.55, 1.0);
+  gl_FragColor = uNorm > 0.5 ? vec4(uRim, a * 0.55) : vec4(uRim * a * 0.55, 1.0);
   #include <colorspace_fragment>
 }`
 
@@ -153,6 +160,8 @@ uniform float uAlpha;
 uniform float uDraw;
 uniform float uTime;
 uniform float uPhase;
+uniform vec3 uHead;
+uniform float uNorm;
 varying float vU;
 void main() {
   float drawn = step(vU, uDraw);
@@ -161,8 +170,8 @@ void main() {
   float p = fract(uTime * 0.28 + uPhase) * 1.3;
   float comet = (1.0 - growing) * smoothstep(p - 0.22, p, vU) * step(vU, p);
   float a = drawn * (0.3 + 1.1 * head) + comet * 1.1;
-  vec3 c = mix(uColor, vec3(1.0, 0.96, 0.86), clamp(head + comet * 0.7, 0.0, 1.0));
-  gl_FragColor = vec4(c * a * uAlpha, 1.0);
+  vec3 c = mix(uColor, uHead, clamp(head + comet * 0.7, 0.0, 1.0));
+  gl_FragColor = uNorm > 0.5 ? vec4(c, min(1.0, a * uAlpha * 1.9)) : vec4(c * a * uAlpha, 1.0);
   #include <colorspace_fragment>
 }`
 
@@ -183,10 +192,11 @@ void main() {
 }`
 const PIN_FRAG = /* glsl */ `
 uniform vec3 uColor;
+uniform float uNorm;
 varying float vW;
 void main() {
   if (vW < 0.01) discard;
-  gl_FragColor = vec4(uColor * vW, 1.0);
+  gl_FragColor = uNorm > 0.5 ? vec4(uColor, min(1.0, vW)) : vec4(uColor * vW, 1.0);
   #include <colorspace_fragment>
 }`
 
@@ -220,11 +230,13 @@ void main() {
   gl_Position = projectionMatrix * mv;
 }`
 const HEAD_FRAG = /* glsl */ `
+uniform vec3 uColor;
+uniform float uNorm;
 varying float vA;
 void main() {
   float d = length(gl_PointCoord - 0.5);
   float a = (smoothstep(0.5, 0.0, d) * 0.6 + smoothstep(0.14, 0.0, d)) * vA;
-  gl_FragColor = vec4(vec3(1.0, 0.85, 0.55) * a, 1.0);
+  gl_FragColor = uNorm > 0.5 ? vec4(uColor, min(1.0, a)) : vec4(uColor * a, 1.0);
 }`
 
 export function createAtlasScene(canvas: HTMLCanvasElement): AtlasScene | null {
@@ -264,7 +276,7 @@ export function createAtlasScene(canvas: HTMLCanvasElement): AtlasScene | null {
     new ShaderMaterial({
       vertexShader: OCEAN_VERT,
       fragmentShader: OCEAN_FRAG,
-      uniforms: { uDeep: { value: new Color('#0a1626') }, uRim: { value: new Color('#3f7bff') }, uLight: { value: light } },
+      uniforms: { uDeep: { value: new Color() }, uRim: { value: new Color() }, uLight: { value: light }, uShade: { value: new Vector4() } },
     }),
   )
   const sphereGeo = track(new SphereGeometry(1, small ? 48 : 72, small ? 32 : 48))
@@ -273,20 +285,18 @@ export function createAtlasScene(canvas: HTMLCanvasElement): AtlasScene | null {
   globe.add(ocean)
 
   // atmosphere: back faces of a bigger sphere, additive
-  const atmo = new Mesh(
-    sphereGeo,
-    track(
-      new ShaderMaterial({
-        vertexShader: OCEAN_VERT,
-        fragmentShader: ATMO_FRAG,
-        uniforms: { uRim: { value: new Color('#4d8dff') } },
-        side: BackSide,
-        blending: AdditiveBlending,
-        transparent: true,
-        depthWrite: false,
-      }),
-    ),
+  const atmoMat = track(
+    new ShaderMaterial({
+      vertexShader: OCEAN_VERT,
+      fragmentShader: ATMO_FRAG,
+      uniforms: { uRim: { value: new Color() }, uNorm: { value: 0 } },
+      side: BackSide,
+      blending: AdditiveBlending,
+      transparent: true,
+      depthWrite: false,
+    }),
   )
+  const atmo = new Mesh(sphereGeo, atmoMat)
   atmo.scale.setScalar(1.12)
   scene.add(atmo)
 
@@ -311,9 +321,10 @@ export function createAtlasScene(canvas: HTMLCanvasElement): AtlasScene | null {
       uniforms: {
         uLight: { value: light },
         uHot: { value: new Vector3() },
-        uDim: { value: new Color('#24406a') },
-        uLit: { value: new Color('#9cc0ff') },
-        uHotC: { value: new Color('#ffb000') },
+        uDim: { value: new Color() },
+        uLit: { value: new Color() },
+        uHotC: { value: new Color() },
+        uFade: { value: new Color() },
         uTime: { value: 0 },
         uIntro: { value: 0 },
       },
@@ -358,7 +369,9 @@ export function createAtlasScene(canvas: HTMLCanvasElement): AtlasScene | null {
         vertexShader: ARC_VERT,
         fragmentShader: ARC_FRAG,
         uniforms: {
-          uColor: { value: new Color('#ffb000') },
+          uColor: { value: new Color() },
+          uHead: { value: new Color() },
+          uNorm: { value: 0 },
           uAlpha: { value: 0 },
           uDraw: { value: 0 },
           uTime: { value: 0 },
@@ -385,7 +398,7 @@ export function createAtlasScene(canvas: HTMLCanvasElement): AtlasScene | null {
     new ShaderMaterial({
       vertexShader: HEAD_VERT,
       fragmentShader: HEAD_FRAG,
-      uniforms: { uPx: { value: 1 } },
+      uniforms: { uPx: { value: 1 }, uColor: { value: new Color() }, uNorm: { value: 0 } },
       transparent: true,
       blending: AdditiveBlending,
       depthWrite: false,
@@ -398,7 +411,7 @@ export function createAtlasScene(canvas: HTMLCanvasElement): AtlasScene | null {
   // pins: a solid dot and an expanding ring per place (two instanced draws)
   const pinW = new Float32Array(PLACES.length)
   const pinPhase = new Float32Array(PLACES.map((_, i) => i * 0.37))
-  const makePins = (geo: BufferGeometry, ring: boolean, color: string) => {
+  const makePins = (geo: BufferGeometry, ring: boolean) => {
     track(geo)
     geo.setAttribute('aW', new InstancedBufferAttribute(pinW, 1))
     geo.setAttribute('aPhase', new InstancedBufferAttribute(pinPhase, 1))
@@ -406,7 +419,7 @@ export function createAtlasScene(canvas: HTMLCanvasElement): AtlasScene | null {
       new ShaderMaterial({
         vertexShader: PIN_VERT,
         fragmentShader: PIN_FRAG,
-        uniforms: { uTime: { value: 0 }, uRing: { value: ring ? 1 : 0 }, uScale: { value: 1 }, uColor: { value: new Color(color) } },
+        uniforms: { uTime: { value: 0 }, uRing: { value: ring ? 1 : 0 }, uScale: { value: 1 }, uColor: { value: new Color() }, uNorm: { value: 0 } },
         transparent: true,
         blending: AdditiveBlending,
         depthWrite: false,
@@ -423,8 +436,8 @@ export function createAtlasScene(canvas: HTMLCanvasElement): AtlasScene | null {
     globe.add(m)
     return { m, mat }
   }
-  const pinDots = makePins(new CircleGeometry(small ? 0.012 : 0.009, 16), false, '#ffd27a')
-  const pinRings = makePins(new RingGeometry(small ? 0.016 : 0.012, small ? 0.021 : 0.016, 32), true, '#ffb000')
+  const pinDots = makePins(new CircleGeometry(small ? 0.012 : 0.009, 16), false)
+  const pinRings = makePins(new RingGeometry(small ? 0.016 : 0.012, small ? 0.021 : 0.016, 32), true)
 
   // stars
   const S = small ? 700 : 1600
@@ -654,6 +667,52 @@ export function createAtlasScene(canvas: HTMLCanvasElement): AtlasScene | null {
     renderer.render(scene, camera)
   }
 
+  /* ---- light / dark: every colour lives here and flips live ---- */
+  type Pal = Record<'clear' | 'deep' | 'rim' | 'atmo' | 'dim' | 'lit' | 'hot' | 'fade' | 'arc' | 'arcHead' | 'head' | 'pinDot' | 'pinRing', string | Color> & {
+    shade: [number, number, number, number]
+  }
+  const PALETTE: Record<'light' | 'dark', Pal> = {
+    dark: {
+      clear: '#050a12', deep: '#0a1626', rim: '#3f7bff', shade: [0.6, 0.6, 0.42, 0], atmo: '#4d8dff',
+      dim: '#24406a', lit: '#9cc0ff', hot: '#ffb000', fade: '#000000',
+      arc: '#ffb000', arcHead: new Color().setRGB(1, 0.96, 0.86), head: new Color().setRGB(1, 0.85, 0.55), pinDot: '#ffd27a', pinRing: '#ffb000',
+    },
+    light: {
+      clear: '#eef2f6', deep: '#dae5f2', rim: '#9ab7df', shade: [0.86, 0.18, 0, 0.55], atmo: '#8fb0e0',
+      dim: '#a3b6cf', lit: '#173866', hot: '#e08600', fade: '#d4e0ee',
+      arc: '#cf7a00', arcHead: '#7a3c00', head: '#b35f00', pinDot: '#c06800', pinRing: '#e08a00',
+    },
+  }
+  const additive = [atmoMat, headMat, pinDots.mat, pinRings.mat, ...arcs.map((a) => a.mat)]
+  function setMode(mode: 'light' | 'dark') {
+    const c = PALETTE[mode]
+    const norm = mode === 'light'
+    renderer.setClearColor(c.clear)
+    oceanMat.uniforms.uDeep.value.set(c.deep)
+    oceanMat.uniforms.uRim.value.set(c.rim)
+    oceanMat.uniforms.uShade.value.set(...c.shade)
+    atmoMat.uniforms.uRim.value.set(c.atmo)
+    dotMat.uniforms.uDim.value.set(c.dim)
+    dotMat.uniforms.uLit.value.set(c.lit)
+    dotMat.uniforms.uHotC.value.set(c.hot)
+    dotMat.uniforms.uFade.value.set(c.fade)
+    headMat.uniforms.uColor.value.set(c.head)
+    pinDots.mat.uniforms.uColor.value.set(c.pinDot)
+    pinRings.mat.uniforms.uColor.value.set(c.pinRing)
+    for (const a of arcs) {
+      a.mat.uniforms.uColor.value.set(c.arc)
+      a.mat.uniforms.uHead.value.set(c.arcHead)
+    }
+    // on a light page additive light vanishes: draw the same marks as ink instead
+    for (const m of additive) {
+      m.uniforms.uNorm.value = norm ? 1 : 0
+      m.blending = norm ? NormalBlending : AdditiveBlending
+    }
+    stars.visible = !norm
+    stage?.invalidate()
+  }
+  setMode(document.documentElement.dataset.mode === 'light' ? 'light' : 'dark')
+
   ready = true
   W = stage.width()
   H = stage.height()
@@ -670,6 +729,7 @@ export function createAtlasScene(canvas: HTMLCanvasElement): AtlasScene | null {
       stage.invalidate()
     },
     measure,
+    setMode,
     dispose() {
       ready = false
       canvas.removeEventListener('pointerdown', down)

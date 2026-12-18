@@ -4,6 +4,7 @@ import { gsap, ScrollTrigger, useGSAP, initSmoothScroll, destroySmoothScroll, sc
 import { hasWebGL } from '../../shared/stage'
 import type { OrbitScene, PlanetDef } from './scene'
 import ProjectMedia from '../../shared/ProjectMedia'
+import { currentMode, useColorMode } from '../../theme/mode'
 
 /** One planet per module (same order as `modules`). */
 const PLANETS: PlanetDef[] = [
@@ -79,6 +80,7 @@ export default function OrbitPage() {
   const scroll = useRef({ hero: 0, tour: 0, after: 0 })
   const [webgl, setWebgl] = useState<boolean>(() => hasWebGL())
   const [copied, setCopied] = useState(false)
+  const mode = useColorMode()
 
   useEffect(() => {
     initSmoothScroll()
@@ -99,7 +101,7 @@ export default function OrbitPage() {
     import('./scene')
       .then(({ createOrbitScene }) => {
         if (!alive || !canvas.current) return
-        const s = createOrbitScene(canvas.current, PLANETS)
+        const s = createOrbitScene(canvas.current, PLANETS, currentMode())
         if (!s) {
           setWebgl(false)
           return
@@ -122,6 +124,11 @@ export default function OrbitPage() {
       sceneRef.current = null
     }
   }, [webgl])
+
+  // light/dark: recolour the live scene (no rebuild, no replayed intro)
+  useEffect(() => {
+    sceneRef.current?.setMode(mode)
+  }, [mode])
 
   useGSAP(
     () => {

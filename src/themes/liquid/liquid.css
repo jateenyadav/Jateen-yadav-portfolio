@@ -1634,3 +1634,170 @@ main {
     font-size: clamp(64px, 24vw, 120px);
   }
 }
+
+/* ---------- light mode: liquid silver ----------
+   The same sheet poured in a white studio: pale silver, graphite ink, the orange kept for
+   fills and darkened to a burnt orange wherever it is text. The scene frosts the metal under
+   every text zone (the mirror of the dark mode's shade), so dark ink always sits on pale metal. */
+
+:root[data-skin='liquid'][data-mode='light'] {
+  --bg: #f1f1ef;
+  --ink: #121214;
+  --ink-2: #38383c;
+  --mute: #5a5a5f;
+  --line: rgba(18, 18, 20, 0.13);
+  --line-2: rgba(18, 18, 20, 0.26);
+  --acc-ink: #b23a00;
+  --glass: rgba(247, 247, 245, 0.72);
+  --lift: 0 0 1px rgba(255, 255, 255, 0.95), 0 0 8px rgba(255, 255, 255, 0.75), 0 0 22px rgba(255, 255, 255, 0.6);
+  color-scheme: light;
+}
+
+:root[data-skin='liquid'][data-mode='light'] .tsw {
+  --tsw-bg: rgba(250, 250, 248, 0.86);
+  --tsw-fg: #121214;
+  --tsw-muted: rgba(18, 18, 20, 0.6);
+  --tsw-line: rgba(18, 18, 20, 0.12);
+  --tsw-accent: #ff5c10;
+  --tsw-shadow: 0 18px 40px -18px rgba(30, 30, 40, 0.28);
+}
+
+:root[data-skin='liquid'][data-mode='light'] .tsw :is(.tsw__btn, .tsw__panel) {
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+[data-mode='light'] .lq-still {
+  background:
+    radial-gradient(60% 40% at 30% 30%, rgba(255, 255, 255, 0.9), transparent 60%),
+    radial-gradient(50% 35% at 75% 70%, rgba(255, 92, 16, 0.22), transparent 70%),
+    linear-gradient(160deg, #e9eaec 0%, #b9bbc0 34%, #f7f7f6 50%, #a7a9ae 64%, #eeeeec 82%, #c9cbcf 100%);
+  background-size: cover;
+}
+
+[data-mode='light'] .lq[data-webgl='off'] .lq-still {
+  background:
+    linear-gradient(rgba(241, 241, 239, 0.84), rgba(241, 241, 239, 0.84)),
+    url('/media/liquid-still.jpg') center / cover no-repeat,
+    linear-gradient(160deg, #e9eaec 0%, #b9bbc0 34%, #f7f7f6 50%, #a7a9ae 64%, #eeeeec 82%, #c9cbcf 100%);
+}
+
+/* type that sits straight on the metal: graphite instead of white */
+[data-mode='light'] :is(.lq-nav, .lq-hero__meta, .lq-hero__line, .lq-hero__cta .lq-live, .lq-hint, .lq-work__head, .lq-work__head .lq-kick, .lq-stack__head .lq-kick, .lq-contact__kick, .lq-contact__kick span) {
+  color: var(--ink);
+}
+
+[data-mode='light'] :is(.lq-name, .lq-marquee, .lq-contact__h) {
+  color: #121214;
+}
+
+[data-mode='light'] .lq-marquee {
+  text-shadow: 0 0.02em 0.1em rgba(255, 255, 255, 0.55);
+}
+
+[data-mode='light'] .lq-contact__h {
+  text-shadow: 0 0.02em 0.12em rgba(255, 255, 255, 0.5);
+}
+
+[data-mode='light'] .lq-marquee__set i {
+  background: #121214;
+}
+
+[data-mode='light'] .lq-hint::after {
+  background: linear-gradient(#121214, transparent);
+}
+
+/* accent as text: burnt orange for 4.5:1 on the pale metal and glass */
+[data-mode='light'] :is(.lq-kick span, .lq-work__head .lq-kick span, .lq-stack__head .lq-kick span, .lq-stat small, .lq-card__kind) {
+  color: var(--acc-ink);
+}
+
+[data-mode='light'] .lq-mod:is(:hover, :focus-visible) :is(h3, .lq-mod__n),
+[data-mode='light'] .lq-arch a:hover :is(b, i) {
+  color: var(--acc-ink);
+}
+
+[data-mode='light'] .lq-mod::after {
+  background: linear-gradient(90deg, var(--acc), #121214 40%, #8b8d92 70%, #121214);
+}
+
+/* the hero's soft veil: pale instead of dark */
+[data-mode='light'] .lq-hero::before {
+  background:
+    radial-gradient(62% 40% at 50% 50%, rgba(241, 241, 239, 0.25), rgba(241, 241, 239, 0) 100%),
+    linear-gradient(to bottom, rgba(241, 241, 239, 0.7), rgba(241, 241, 239, 0) 24%),
+    linear-gradient(to top, rgba(241, 241, 239, 0.86), rgba(241, 241, 239, 0.35) 26%, rgba(241, 241, 239, 0) 44%);
+}
+
+/* frosted nav */
+[data-mode='light'] .lq-nav.is-solid {
+  background: rgba(244, 244, 242, 0.74);
+  border-bottom-color: rgba(18, 18, 20, 0.08);
+}
+
+[data-mode='light'] .lq-nav nav {
+  background: rgba(250, 250, 248, 0.55);
+  border-color: rgba(18, 18, 20, 0.1);
+}
+
+[data-mode='light'] .lq-nav.is-solid nav {
+  background: transparent;
+  border-color: transparent;
+}
+
+/* glass */
+[data-mode='light'] .lq-panel {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 0 0 1px rgba(18, 18, 20, 0.07),
+    0 50px 120px -40px rgba(40, 42, 50, 0.32);
+}
+
+[data-mode='light'] .lq-panel::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent 22%);
+}
+
+[data-mode='light'] .lq-card__in {
+  background: rgba(248, 248, 246, 0.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 0 1px rgba(18, 18, 20, 0.07),
+    0 -30px 80px -30px rgba(40, 42, 50, 0.3);
+}
+
+/* a covered card greys back instead of going black */
+[data-mode='light'] .lq-card__shade {
+  background: #c4c5c8;
+}
+
+[data-mode='light'] .lq-card__media::after {
+  box-shadow: inset 0 0 0 1px rgba(18, 18, 20, 0.1);
+}
+
+/* buttons and pills: white hovers become graphite */
+[data-mode='light'] :is(.lq-btn:hover, .lq-btn--ghost:hover, .lq-chips li:hover, .lq-contact__links a:hover, .lq-mail:hover) {
+  background: #121214;
+  color: #f6f6f4;
+  box-shadow: none;
+}
+
+[data-mode='light'] .lq-btn:hover {
+  box-shadow: 0 14px 40px -12px rgba(18, 18, 20, 0.4);
+}
+
+[data-mode='light'] .lq-pause:hover {
+  background: #121214 !important;
+  color: #f6f6f4;
+}
+
+[data-mode='light'] :is(.lq-btn--ghost, .lq-pause, .lq-contact__links a) {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+[data-mode='light'] .lq-pause {
+  background: rgba(255, 255, 255, 0.55) !important;
+}
+
+[data-mode='light'] .lq-mail {
+  box-shadow: 0 20px 60px -16px rgba(255, 92, 16, 0.55);
+}

@@ -5,6 +5,10 @@
  * removed when done, and nothing runs under reduced motion.
  */
 const COLOURS = ['#ffe14d', '#ff2e88', '#5ef0ff', '#7dff6b']
+/** Daytime (light mode) confetti: the same four, deep enough to show on a pale page. */
+const COLOURS_LIGHT = ['#f5b800', '#ff2e88', '#00a6bd', '#2fbf2a', '#1c1240']
+/** Read at every burst, so a mode flip applies to the next celebration without a remount. */
+const palette = () => (document.documentElement.dataset.mode === 'light' ? COLOURS_LIGHT : COLOURS)
 
 export const motionAllowed = () => {
   try {
@@ -78,10 +82,11 @@ function step() {
 
 function burst(x: number, y: number, count = 70) {
   if (!ensureCanvas()) return
+  const colours = palette()
   for (let i = 0; i < count; i++) {
     const a = Math.random() * Math.PI * 2
     const v = 3 + Math.random() * 6
-    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4, life: 1, c: COLOURS[i % COLOURS.length] })
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4, life: 1, c: colours[i % colours.length] })
   }
   if (!frame) frame = requestAnimationFrame(step)
 }

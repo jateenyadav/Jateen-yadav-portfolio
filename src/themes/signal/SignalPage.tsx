@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { archive, experience, hero, modules, profile, projects, spec, statement, stats } from '../../data/content'
 import { gsap, ScrollTrigger, useGSAP, initSmoothScroll, destroySmoothScroll, scrollToTarget, prefersReducedMotion } from '../../lib/motion'
 import { hasWebGL } from '../../shared/stage'
+import { currentMode, useColorMode } from '../../theme/mode'
 import type { Formation, SignalScene } from './scene'
 import ProjectMedia from '../../shared/ProjectMedia'
 
 /** One formation per "channel"; the DOM block with the same data-stage index sits beside it. */
-const FORMATIONS: (Formation & { ch: string; glyph: string })[] = [
+const GLOWS: (Omit<Formation, 'ink'> & { ch: string; glyph: string })[] = [
   { ch: 'Origin', glyph: 'JY', shape: 'mono', colors: ['#dfe6ff', '#7cf0d0'], yaw: -0.18 },
   { ch: 'Reach', glyph: 'IN·JP·EU', shape: 'globe', colors: ['#5cc8ff', '#e8ecff'], spin: 0.14, yaw: -1.2 },
   { ch: 'Screens', glyph: '</>', shape: 'devices', colors: ['#7cf0d0', '#dfe6ff'], yaw: -0.08 },
@@ -18,6 +19,28 @@ const FORMATIONS: (Formation & { ch: string; glyph: string })[] = [
   { ch: 'Timeline', glyph: '∿', shape: 'wave', colors: ['#8fb4ff', '#7cf0d0'], yaw: -0.12, scale: 0.8 },
   { ch: 'Dispatch', glyph: '@', shape: 'at', colors: ['#e8ecff', '#7cf0d0'] },
 ]
+
+/**
+ * Light mode: each glow colour becomes a deep ink of the same hue, dark enough to read as small text
+ * on the paper background (#f1f2f4, all >= 4.5:1), and laid down as particles with normal blending.
+ */
+const INK: Record<string, string> = {
+  '#dfe6ff': '#1d2647',
+  '#e8ecff': '#2a3150',
+  '#7cf0d0': '#08775d',
+  '#5cc8ff': '#0a6aa8',
+  '#a98bff': '#5b3fd6',
+  '#ff7ac8': '#b8237a',
+  '#ffc46b': '#94580a',
+  '#fff3d6': '#6b4a12',
+  '#ff9a5c': '#ab4413',
+  '#ffd28a': '#86570c',
+  '#8fb4ff': '#2d58c8',
+}
+const FORMATIONS: (Formation & { ch: string; glyph: string })[] = GLOWS.map((f) => ({ ...f, ink: [INK[f.colors[0]], INK[f.colors[1]]] }))
+
+/** The formation colour as CSS custom properties: --cd for dark, --cl for light (signal.css picks one as --c). */
+const tint = (i: number, k: 0 | 1 = 0) => ({ ['--cd' as string]: FORMATIONS[i].colors[k], ['--cl' as string]: FORMATIONS[i].ink[k] })
 
 const NAV = [
   { label: 'About', to: '#sg-about' },
@@ -35,7 +58,7 @@ const DISPLAY = '"Space Grotesk Variable", system-ui, sans-serif'
 function Slot({ i }: { i: number }) {
   const f = FORMATIONS[i]
   return (
-    <div className="sg-slot" data-slot={i} aria-hidden="true" style={{ ['--c' as string]: f.colors[0] }}>
+    <div className="sg-slot" data-slot={i} aria-hidden="true" style={tint(i)}>
       <div className="sg-slot__fb">
         <span className="sg-slot__glyph">{f.glyph}</span>
         <span className="sg-slot__ch">
@@ -48,7 +71,7 @@ function Slot({ i }: { i: number }) {
 
 function Label({ i, children }: { i: number; children: React.ReactNode }) {
   return (
-    <p className="sg-label sg-rv" style={{ ['--c' as string]: FORMATIONS[i].colors[0] }}>
+    <p className="sg-label sg-rv" style={tint(i)}>
       <span className="sg-label__ch">CH {String(i).padStart(2, '0')}</span>
       <span>{children}</span>
     </p>
@@ -89,6 +112,8 @@ export default function SignalPage() {
   const readout = useRef<HTMLSpanElement>(null)
   const bar = useRef<HTMLSpanElement>(null)
   const [webgl, setWebgl] = useState<boolean | null>(null)
+  const mode = useColorMode()
+  const sceneRef = useRef<SignalScene | null>(null)
 
   // anchors (document Y at which each formation is fully formed), cached; never measured in the frame loop
   const anchors = useRef<number[]>([])
@@ -145,7 +170,8 @@ export default function SignalPage() {
       if (i === shown || !readout.current) return
       shown = i
       readout.current.textContent = `CH ${String(i).padStart(2, '0')} · ${FORMATIONS[i].ch}`
-      readout.current.style.setProperty('--c', FORMATIONS[i].colors[0])
+      readout.current.style.setProperty('--cd', FORMATIONS[i].colors[0])
+      readout.current.style.setProperty('--cl', FORMATIONS[i].ink[0])
     }
     if (!canvas.current || !hasWebGL()) {
       setWebgl(false)
@@ -162,7 +188,9 @@ export default function SignalPage() {
           layout: (w, h) => (w < 860 ? { x: 0.5, y: 0.27, size: Math.min(0.74, (h * 0.38) / Math.min(w, h)) } : { x: 0.73, y: 0.5, size: 0.64 }),
           font: DISPLAY,
           onStage,
+          light: currentMode() === 'light',
         })
+        sceneRef.current = scene
         setWebgl(Boolean(scene))
         if (scene && reduce) window.addEventListener('scroll', onScroll, { passive: true })
       })
@@ -171,8 +199,14 @@ export default function SignalPage() {
       alive = false
       window.removeEventListener('scroll', onScroll)
       scene?.dispose()
+      sceneRef.current = null
     }
   }, [])
+
+  // light / dark flips the field live (clear colour, inks, blending): no remount
+  useEffect(() => {
+    sceneRef.current?.setLight(mode === 'light')
+  }, [mode])
 
   useGSAP(
     () => {
@@ -230,7 +264,7 @@ export default function SignalPage() {
         <section className="sg-block sg-hero" id="sg-top">
           <Slot i={0} />
           <div className="sg-copy">
-            <p className="sg-label sg-fade" style={{ ['--c' as string]: FORMATIONS[0].colors[1] }}>
+            <p className="sg-label sg-fade" style={tint(0, 1)}>
               <span className="sg-pulse" aria-hidden="true" />
               <span>{profile.status}</span>
             </p>

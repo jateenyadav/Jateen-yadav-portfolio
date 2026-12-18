@@ -60,12 +60,16 @@ export type BlocksOptions = {
   onHover: (key: string | null) => void
   onPick: (key: string) => void
   /** Optional: receives the time of day 0..1 every time it changes (for the clock chip). */
-  onTime?: (t: number) => void
+  onTime?: (t: number, dark: boolean) => void
+  /** Start in the night-time (dark mode) version of the island. */
+  dark?: boolean
 }
 
 export type BlocksScene = {
   highlight: (key: string | null) => void
   invalidate: () => void
+  /** Swap between the day cycle (light mode) and the night-time island (dark mode), live. */
+  setDark: (dark: boolean) => void
   dispose: () => void
 }
 
@@ -151,6 +155,13 @@ const SKY: [number, SkyKey][] = [
   [0.7, { top: '#7182c6', bottom: '#ffc28c', sun: '#ffb06e', sunI: 2.3, hs: '#ffdcc4', hg: '#9a7f8f', hI: 1.0, dir: [-0.85, 0.42, 0.38], night: 0.08 }],
   [0.86, { top: '#2e3977', bottom: '#e07a7c', sun: '#ff8d6c', sunI: 1.2, hs: '#958bc8', hg: '#5a4a6a', hI: 0.8, dir: [-0.95, 0.2, 0.28], night: 0.7 }],
   [1.0, { top: '#0a1331', bottom: '#26376e', sun: '#a5b8ff', sunI: 0.75, hs: '#5465a8', hg: '#1c2238', hI: 0.65, dir: [0.45, 0.75, -0.45], night: 1 }],
+]
+// dark mode: the same island after dark: blue hour, a moonlit night, then the small hours
+const NIGHT_SKY: [number, SkyKey][] = [
+  [0.0, { top: '#16245a', bottom: '#4a4f8e', sun: '#c3cfff', sunI: 0.95, hs: '#6f78bd', hg: '#262a48', hI: 0.8, dir: [0.85, 0.45, 0.5], night: 0.92 }],
+  [0.35, { top: '#0e1a44', bottom: '#2f3f7c', sun: '#b8c8ff', sunI: 0.9, hs: '#6170b4', hg: '#1f2540', hI: 0.75, dir: [0.35, 0.8, 0.5], night: 1 }],
+  [0.7, { top: '#0a1331', bottom: '#26376e', sun: '#a5b8ff', sunI: 0.8, hs: '#5465a8', hg: '#1c2238', hI: 0.7, dir: [-0.4, 0.78, 0.45], night: 1 }],
+  [1.0, { top: '#070d26', bottom: '#1f2c5e', sun: '#9fb2ff', sunI: 0.75, hs: '#4f5fa0', hg: '#181d33', hI: 0.65, dir: [-0.8, 0.5, 0.3], night: 1 }],
 ]
 
 /* ------------------------------------------------------------------ camera stops */
@@ -621,7 +632,8 @@ export function createBlocksScene(canvas: HTMLCanvasElement, opts: BlocksOptions
     const n = 3 + Math.floor(CL() * 3)
     for (let b = 0; b < n; b++) cloudBits.push({ cx, cy, cz, ox: (b - n / 2) * 0.9 + CL() * 0.3, oy: CL() * 0.5, oz: (CL() - 0.5) * 0.8, s: 0.55 + CL() * 0.55, speed })
   }
-  const clouds = new InstancedMesh(keep(new IcosahedronGeometry(1, 0)), keep(new MeshLambertMaterial({ color: '#ffffff', flatShading: true, emissive: '#ffffff', emissiveIntensity: 0.25 })), cloudBits.length)
+  const cloudMat = keep(new MeshLambertMaterial({ color: '#ffffff', flatShading: true, emissive: '#ffffff', emissiveIntensity: 0.25 }))
+  const clouds = new InstancedMesh(keep(new IcosahedronGeometry(1, 0)), cloudMat, cloudBits.length)
   scene.add(clouds)
 
   const birdGeo = new BufferGeometry()
@@ -729,18 +741,27 @@ export function createBlocksScene(canvas: HTMLCanvasElement, opts: BlocksOptions
   const sunDir = new Vector3()
   const dA = new Vector3()
   const dB = new Vector3()
+  let dark = !!opts.dark
+  let keys = dark ? NIGHT_SKY : SKY
+  // dark mode: clouds turn to dim moonlit wisps so the hero copy keeps its contrast
+  const tintClouds = () => {
+    cloudMat.color.set(dark ? '#7f88b8' : '#ffffff')
+    cloudMat.emissiveIntensity = dark ? 0.05 : 0.25
+  }
+  tintClouds()
   const lerpKey = (field: 'top' | 'bottom' | 'sun' | 'hs' | 'hg', i: number, t: number, out: Color) =>
-    out.copy(keyA.set(SKY[i][1][field])).lerp(keyB.set(SKY[i + 1][1][field]), t)
+    out.copy(keyA.set(keys[i][1][field])).lerp(keyB.set(keys[i + 1][1][field]), t)
   const applyTime = (tod: number) => {
     let i = 0
-    while (i < SKY.length - 2 && tod > SKY[i + 1][0]) i++
-    const t = smooth(0, 1, (tod - SKY[i][0]) / (SKY[i + 1][0] - SKY[i][0]))
-    const A = SKY[i][1]
-    const B = SKY[i + 1][1]
+    while (i < keys.length - 2 && tod > keys[i + 1][0]) i++
+    const t = smooth(0, 1, (tod - keys[i][0]) / (keys[i + 1][0] - keys[i][0]))
+    const A = keys[i][1]
+    const B = keys[i + 1][1]
     lerpKey('top', i, t, skyMat.uniforms.uTop.value)
     lerpKey('bottom', i, t, skyMat.uniforms.uBottom.value)
     lerpKey('sun', i, t, sun.color)
-    skyMat.uniforms.uSunCol.value.copy(sun.color).multiplyScalar(1 - (A.night + (B.night - A.night) * t))
+    // day: the sun disc fades out at night; dark mode: a soft moon glow stays up
+    skyMat.uniforms.uSunCol.value.copy(sun.color).multiplyScalar(dark ? 0.32 : 1 - (A.night + (B.night - A.night) * t))
     lerpKey('hs', i, t, hemi.color)
     lerpKey('hg', i, t, hemi.groundColor)
     fog.color.copy(skyMat.uniforms.uBottom.value)
@@ -756,7 +777,7 @@ export function createBlocksScene(canvas: HTMLCanvasElement, opts: BlocksOptions
     beamMat.opacity = smooth(0.6, 1, night) * 0.22
     beam.visible = night > 0.6
     if (sun.castShadow && renderer) renderer.shadowMap.needsUpdate = true
-    opts.onTime?.(tod)
+    opts.onTime?.(tod, dark)
   }
 
   /* ---------- pointer + picking */
@@ -970,6 +991,15 @@ export function createBlocksScene(canvas: HTMLCanvasElement, opts: BlocksOptions
       if (!isRunning) stage.invalidate()
     },
     invalidate: () => stage.invalidate(),
+    setDark: (on) => {
+      if (on === dark) return
+      dark = on
+      keys = on ? NIGHT_SKY : SKY
+      tintClouds()
+      // re-time the sky at the current scroll position (no intro replay, camera untouched)
+      lastU = -1
+      stage.invalidate()
+    },
     dispose: () => {
       window.removeEventListener('pointermove', onMove)
       canvas.removeEventListener('click', onClick)

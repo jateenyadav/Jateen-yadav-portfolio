@@ -4,6 +4,7 @@ import { gsap, ScrollTrigger, useGSAP, initSmoothScroll, destroySmoothScroll, ge
 import Magnetic from '../../shared/Magnetic'
 import ProjectMedia from '../../shared/ProjectMedia'
 import { hasWebGL } from '../../shared/stage'
+import { currentMode, useColorMode } from '../../theme/mode'
 import Cursor from './Cursor'
 import { createHall, type HallApi } from './scene'
 
@@ -354,6 +355,7 @@ function Hall({ api, onOpen, onFail, onWalk }: { api: MutableRefObject<HallApi |
   openRef.current = onOpen
   const failRef = useRef(onFail)
   failRef.current = onFail
+  const mode = useColorMode()
 
   useEffect(() => {
     const st = stage.current
@@ -409,6 +411,7 @@ function Hall({ api, onOpen, onFail, onWalk }: { api: MutableRefObject<HallApi |
       return
     }
     api.current = h
+    h.setMode(currentMode())
     st.dataset.cursor = 'Drag'
     const trig = ScrollTrigger.create({
       trigger: sec,
@@ -425,6 +428,11 @@ function Hall({ api, onOpen, onFail, onWalk }: { api: MutableRefObject<HallApi |
       api.current = null
     }
   }, [api])
+
+  // light / dark: the room changes its colours in place (no remount, the walk and intro keep going)
+  useLayoutEffect(() => {
+    api.current?.setMode(mode)
+  }, [api, mode])
 
   const toWork = (i: number) => {
     const sec = section.current
@@ -807,10 +815,11 @@ export default function GalleryPage() {
 
       /* about: the statement lights up word by word */
       if (!reduce) {
+        // tweens --lit (0 dim .. 1 lit); the colours themselves come from CSS so they follow light / dark live
         gsap.fromTo(
           '.gl-statement .gl-w',
-          { color: '#8b887f' },
-          { color: (_i: number, t: Element) => (t.classList.contains('gl-w--em') ? '#1f4a3b' : '#1c1c1a'), ease: 'none', stagger: 0.1, scrollTrigger: { trigger: '.gl-statement', start: 'top 80%', end: 'bottom 45%', scrub: 0.6 } },
+          { '--lit': 0 },
+          { '--lit': 1, ease: 'none', stagger: 0.1, scrollTrigger: { trigger: '.gl-statement', start: 'top 80%', end: 'bottom 45%', scrub: 0.6 } },
         )
       }
 

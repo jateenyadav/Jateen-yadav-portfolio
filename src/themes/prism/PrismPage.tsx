@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { archive, experience, hero, modules, profile, projects, spec, statement, stats } from '../../data/content'
 import { destroySmoothScroll, gsap, initSmoothScroll, prefersReducedMotion, scrollToTarget, ScrollTrigger, useGSAP } from '../../lib/motion'
 import { hasWebGL } from '../../shared/stage'
+import { useColorMode } from '../../theme/mode'
 import { drawLifeOS } from './lifeosCard'
 import type { PlateSpec, PrismScene } from './scene'
 import ProjectMedia from '../../shared/ProjectMedia'
@@ -21,6 +22,10 @@ export default function PrismPage() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const lifeos = useRef<HTMLCanvasElement>(null)
   const [gl, setGl] = useState<'wait' | 'on' | 'off'>('wait')
+  const mode = useColorMode()
+  const modeRef = useRef(mode)
+  modeRef.current = mode
+  const sceneRef = useRef<PrismScene | null>(null)
 
   // smooth scroll + one refresh once fonts have settled
   useEffect(() => {
@@ -35,7 +40,7 @@ export default function PrismPage() {
     let ro: ResizeObserver | null = null
     let timer = 0
     const page = root.current
-    if (lifeos.current) drawLifeOS(lifeos.current, FONT)
+    if (lifeos.current) drawLifeOS(lifeos.current, FONT, modeRef.current)
     if (!canvas.current || !page || !hasWebGL()) {
       setGl('off')
       return
@@ -43,8 +48,8 @@ export default function PrismPage() {
     const boot = async () => {
       const [{ createPrismScene }] = await Promise.all([import('./scene'), document.fonts?.ready])
       if (!alive || !canvas.current) return
-      if (lifeos.current) drawLifeOS(lifeos.current, FONT) // again, now that the font is in
-      scene = createPrismScene(canvas.current)
+      if (lifeos.current) drawLifeOS(lifeos.current, FONT, modeRef.current) // again, now that the font is in
+      scene = createPrismScene(canvas.current, { mode: modeRef.current })
       if (!scene) {
         setGl('off')
         return
@@ -64,6 +69,9 @@ export default function PrismPage() {
         page.querySelector<HTMLElement>('#work .p-projects'),
         q('[data-shot]'),
       )
+      sceneRef.current = scene
+      // the mode may have flipped while the scene chunk was loading
+      scene.setMode(modeRef.current)
       setGl('on')
       ro = new ResizeObserver(() => {
         clearTimeout(timer)
@@ -77,8 +85,20 @@ export default function PrismPage() {
       clearTimeout(timer)
       ro?.disconnect()
       scene?.dispose()
+      sceneRef.current = null
     }
   }, [])
+
+  // light / dark flips live: redraw the LifeOS card, then recolour the glass scene (no remount)
+  const firstMode = useRef(true)
+  useEffect(() => {
+    if (firstMode.current) {
+      firstMode.current = false
+      return
+    }
+    if (lifeos.current) drawLifeOS(lifeos.current, FONT, mode)
+    sceneRef.current?.setMode(mode)
+  }, [mode])
 
   useGSAP(
     () => {

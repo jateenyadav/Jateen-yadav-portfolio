@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react'
 import { flushSync } from 'react-dom'
-import { DEFAULT_THEME, initialThemeId, persistTheme, themeById, type ThemeModule } from './registry'
+import { DEFAULT_THEME, initialThemeId, persistTheme, themeById, themeColorFor, type ThemeModule } from './registry'
+import { applyModeFor, useColorMode } from './mode'
 import ThemeSwitcher from './ThemeSwitcher'
 import { clearSurprise, peekSaved } from './surprise/dom'
 import type { SurpriseInfo } from './surprise'
@@ -76,6 +77,7 @@ export default function ThemeRoot() {
   const [surprise, setSurprise] = useState<SurpriseInfo | null>(null)
   const [failed, setFailed] = useState(false)
   const busy = useRef(false)
+  const mode = useColorMode()
 
   useEffect(() => {
     let alive = true
@@ -97,6 +99,7 @@ export default function ThemeRoot() {
         }
       }
       if (alive) {
+        applyModeFor(themeById(id).mode)
         setSurprise(info)
         setActive({ id, Page: mod.default })
       }
@@ -117,8 +120,8 @@ export default function ThemeRoot() {
     root.dataset.skin = meta.id
     root.style.removeProperty('background-color')
     // a surprise sets its own paper colour as the browser UI colour — don't overwrite it
-    if (!root.dataset.surprise) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', meta.themeColor)
-  }, [active])
+    if (!root.dataset.surprise) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColorFor(meta, mode))
+  }, [active, mode])
 
   const switchTo = useCallback(
     async (id: string, origin?: Origin) => {
@@ -133,6 +136,7 @@ export default function ThemeRoot() {
 
         const apply = () => {
           clearSurprise()
+          if (changing) applyModeFor(themeById(id).mode)
           flushSync(() => {
             setSurprise(null)
             if (changing) setActive({ id, Page: mod.default })
@@ -163,6 +167,7 @@ export default function ThemeRoot() {
         const changing = active?.id !== 'assembly'
 
         const apply = () => {
+          if (changing) applyModeFor(themeById('assembly').mode)
           sx.applySurprise(next.theme) // tokens first: a freshly mounted page measures the new fonts
           flushSync(() => {
             setSurprise(sx.info(next))

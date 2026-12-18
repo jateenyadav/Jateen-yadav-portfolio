@@ -1864,3 +1864,167 @@
   letter-spacing: -0.045em;
   white-space: nowrap;
 }
+
+/* ================================================================== light mode: warm paper */
+/* The same cut printed on paper: ink-black type on warm stock, ember kept bright where it fills a
+   shape and darkened to rust where it sets text. The about sheet flips the other way and becomes an
+   ink sheet sliding up over the paper, so the curtain keeps its drama. */
+
+:root[data-skin='noir'][data-mode='light'] {
+  --ink: #f3efe7;
+  --ink-2: #ebe6dc;
+  --ink-3: #e3ddd1;
+  --bone: #15120f;
+  --bone-2: #48423a;
+  --mute: #6b645a;
+  --line: rgba(21, 18, 15, 0.14);
+  --line-2: rgba(21, 18, 15, 0.28);
+  /* rust for text (5.2:1 on paper), bright ember for fills (with ink type on it) */
+  --ember: #b23a10;
+  --ember-fill: #f25a24;
+  color-scheme: light;
+}
+
+:root[data-skin='noir'][data-mode='light'] ::selection {
+  background: var(--ember-fill);
+  color: #15120f;
+}
+
+/* grain: dark specks multiplied into the paper instead of light ones */
+[data-mode='light'] .nr-grain {
+  opacity: 0.09;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .1 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* fills stay bright ember, with ink type on them */
+[data-mode='light'] .nr-live::before,
+[data-mode='light'] .nr-btn__fill,
+[data-mode='light'] .nr-intro__bar i,
+[data-mode='light'] .nr-more__list a::before,
+[data-mode='light'] .nr-marquee__set li::after,
+[data-mode='light'] .nr-tl__fill,
+[data-mode='light'] .nr-work__bar span {
+  background: var(--ember-fill);
+}
+
+[data-mode='light'] .nr-tl__item.is-on::before {
+  background: var(--ember-fill);
+  border-color: var(--ember-fill);
+}
+
+[data-mode='light'] .nr-btn:hover,
+[data-mode='light'] .nr-more__list a:hover,
+[data-mode='light'] .nr-more__list a:hover :is(.nr-more__i, .nr-more__n) {
+  color: #15120f;
+}
+
+[data-mode='light'] .nr-btn--ghost:hover {
+  box-shadow: inset 0 0 0 1px transparent;
+}
+
+[data-mode='light'] .nr-menu {
+  background: var(--ember-fill);
+  color: #15120f;
+}
+
+:root[data-mode='light'].nr-menu-open .nr-nav {
+  color: #15120f;
+}
+
+[data-mode='light'] .nr-foot__mail {
+  background: linear-gradient(var(--ember-fill), var(--ember-fill)) left bottom / 0% 2px no-repeat, linear-gradient(var(--line-2), var(--line-2)) left bottom / 100% 1px no-repeat;
+}
+
+[data-mode='light'] .nr-foot__mail:hover {
+  background-size: 100% 2px, 100% 1px;
+}
+
+/* cursor: the dot already inverts what it sits on; the ring turns to ink */
+[data-mode='light'] .nr-cursor-ring::before {
+  border-color: rgba(21, 18, 15, 0.42);
+}
+
+[data-mode='light'] .nr-cursor-ring[data-mode='link']::before {
+  border-color: var(--ember-fill);
+  background: rgba(242, 90, 36, 0.1);
+}
+
+[data-mode='light'] .nr-cursor-ring[data-mode='label']::before {
+  border-color: var(--ember-fill);
+  background: var(--ember-fill);
+}
+
+[data-mode='light'] .nr-cursor-ring span {
+  color: #15120f;
+}
+
+/* hero: the name in ink behind the print, the copy inside the print stays solid ember */
+[data-mode='light'] .nr-hero__name {
+  color: #15120f;
+}
+
+[data-mode='light'] .nr-hero__over {
+  color: var(--ember-fill);
+}
+
+/* the print gets a hairline edge so it sits on the paper instead of melting into it */
+[data-mode='light'] .nr-print {
+  background: #d9d2c4;
+}
+
+[data-mode='light'] .nr-print::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-shadow: inset 0 0 0 1px rgba(21, 18, 15, 0.12);
+  pointer-events: none;
+}
+
+/* nav: the difference blend already reads dark on paper; once solid it is a frosted paper bar */
+[data-mode='light'] .nr-nav.is-solid {
+  color: #15120f;
+  background: rgba(243, 239, 231, 0.9);
+  box-shadow: 0 1px 0 rgba(21, 18, 15, 0.08);
+}
+
+/* logos drawn in black stay black on paper */
+[data-mode='light'] .nr-marquee__set img[data-ink] {
+  filter: none;
+}
+
+/* the about sheet: an ink sheet sliding up over the paper */
+[data-mode='light'] .nr-about {
+  --bone: #ece6da;
+  --bone-2: #bdb6aa;
+  --mute: #958e83;
+  --line: rgba(236, 230, 218, 0.14);
+  --line-2: rgba(236, 230, 218, 0.28);
+  --ember: #f25a24;
+  background: #15120f;
+  box-shadow: 0 -24px 60px rgba(60, 40, 20, 0.1);
+}
+
+[data-mode='light'] .nr-about ::selection {
+  background: var(--ember-fill);
+  color: #15120f;
+}
+
+/* the switcher: a paper pill with ink type */
+
+:root[data-skin='noir'][data-mode='light'] .tsw {
+  --tsw-bg: #fbf8f2;
+  --tsw-fg: #15120f;
+  --tsw-muted: rgba(21, 18, 15, 0.62);
+  --tsw-line: rgba(21, 18, 15, 0.14);
+  --tsw-accent: #b23a10;
+  --tsw-shadow: 0 18px 40px -20px rgba(60, 40, 20, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-mode='light'] .nr-tl__item::before {
+    background: var(--ember-fill);
+    border-color: var(--ember-fill);
+  }
+}

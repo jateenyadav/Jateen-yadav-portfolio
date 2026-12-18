@@ -1635,6 +1635,15 @@ button:focus-visible .gl-roll__b {
   color: var(--green);
 }
 
+/* the statement lights up word by word: GSAP scrubs --lit (0 dim .. 1 lit), the colours stay in CSS */
+.gl-statement .gl-w {
+  color: color-mix(in srgb, var(--ink) calc(var(--lit, 1) * 100%), var(--w-dim, #8b887f));
+}
+
+.gl-statement .gl-w--em {
+  color: color-mix(in srgb, var(--green) calc(var(--lit, 1) * 100%), var(--w-dim, #8b887f));
+}
+
 .gl-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2419,4 +2428,194 @@ button:focus-visible .gl-roll__b {
     transition-duration: 0.01ms !important;
     animation: none !important;
   }
+}
+
+/* ================================================================ dark: the gallery at night
+   The same white cube after hours: charcoal plaster, warm spots, one lifted green.
+   Sheets (about, catalogue, detail) are a step up from the floor; the skills room stays deep green;
+   the contact room is the darkest room in the house; the tool plaques stay lit bone cards. */
+
+:root[data-skin='gallery'][data-mode='dark'] {
+  --bone: #121211;
+  --paper: #191918;
+  --card: #232321;
+  --ink: #ecebe5;
+  --mute: #a6a49b;
+  --line: rgba(236, 235, 229, 0.12);
+  --line-2: rgba(236, 235, 229, 0.24);
+  --green: #8cc6a7;
+  --green-2: #5fae8c;
+  --night: #0b0b0a;
+  --w-dim: #6a6861;
+  color-scheme: dark;
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-live::before {
+  box-shadow: 0 0 0 0 rgba(95, 174, 140, 0.45);
+}
+
+/* cursor */
+:root[data-skin='gallery'][data-mode='dark'] .gl-cursor__tag {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-cursor[data-mode='link'] {
+  background: rgba(140, 198, 167, 0.1);
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-cursor[data-mode='quiet'] {
+  background: rgba(35, 35, 33, 0.82);
+}
+
+/* preloader: the torch sweeps the dark, then the room comes up to its night level, not to white */
+:root[data-skin='gallery'][data-mode='dark'] .gl-pre {
+  background: #0b0b0a;
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-pre__beam {
+  background:
+    radial-gradient(circle var(--r) at var(--x) var(--y), #f6f2e8 0%, rgba(236, 235, 230, 0.86) 34%, rgba(236, 235, 230, 0.22) 72%, rgba(236, 235, 230, 0) 100%),
+    linear-gradient(rgba(26, 25, 23, var(--g)), rgba(26, 25, 23, var(--g)));
+}
+
+/* nav */
+:root[data-skin='gallery'][data-mode='dark'] .gl-nav__clock {
+  color: var(--mute);
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-nav--solid {
+  background: rgba(18, 18, 17, 0.9);
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-nav--dark {
+  background: rgba(11, 11, 10, 0.86);
+}
+
+/* the 3D hall */
+:root[data-skin='gallery'][data-mode='dark'] .gl-stage {
+  background: #0e0e0d;
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-stage__shade {
+  background: #000;
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-label__card {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 10px 30px -12px rgba(0, 0, 0, 0.7);
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-label.is-hot .gl-label__card {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 18px 40px -14px rgba(0, 0, 0, 0.8);
+}
+
+/* the HTML gallery (phones, reduced motion, no WebGL): a lit wall, a dark floor */
+:root[data-skin='gallery'][data-mode='dark'] .gl-entry {
+  background:
+    radial-gradient(60% 55% at 72% 0%, rgba(255, 236, 206, 0.13), rgba(255, 236, 206, 0) 70%),
+    linear-gradient(to bottom, var(--bone) 0%, var(--bone) 84%, #0c0c0b 84%, #0f0f0e 100%);
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-wall__print {
+  border-color: #050505;
+  box-shadow:
+    0 2px 2px rgba(0, 0, 0, 0.4),
+    0 30px 60px -24px rgba(0, 0, 0, 0.8);
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-room__wall {
+  background: linear-gradient(to bottom, #1b1b19, var(--bone));
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-room__spot {
+  background: radial-gradient(55% 75% at 50% 0%, rgba(255, 236, 206, 0.2), rgba(255, 236, 206, 0) 72%);
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-room__frame {
+  box-shadow:
+    0 2px 2px rgba(0, 0, 0, 0.4),
+    0 26px 50px -22px rgba(0, 0, 0, 0.85);
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-room__frame:hover {
+  box-shadow:
+    0 2px 2px rgba(0, 0, 0, 0.4),
+    0 34px 60px -22px rgba(0, 0, 0, 0.9);
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-room__dark {
+  background: #000;
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-room__card {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 10px 30px -14px rgba(0, 0, 0, 0.7);
+}
+
+/* detail panel */
+:root[data-skin='gallery'][data-mode='dark'] .gl-detail__veil {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl--hall .gl-detail__veil {
+  background: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.4) 100%);
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-detail__panel {
+  box-shadow:
+    inset 1px 0 0 var(--line),
+    -30px 0 60px -30px rgba(0, 0, 0, 0.8);
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-detail__media {
+  border-color: #0b0b0a;
+  background: #0b0b0a;
+}
+
+/* about sheet slides over the hall */
+:root[data-skin='gallery'][data-mode='dark'] .gl--hall .gl-about {
+  box-shadow:
+    inset 0 1px 0 var(--line),
+    0 -30px 60px -30px rgba(0, 0, 0, 0.8);
+}
+
+/* skills: the green room after dark, a deeper green; tool plaques stay lit bone cards */
+:root[data-skin='gallery'][data-mode='dark'] .gl-skills {
+  --paper: #f5f4f0;
+  background: #173b2f;
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-plaque {
+  --card: #ecebe6;
+  --ink: #1c1c1a;
+  --mute: #5f5d57;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+}
+
+:root[data-skin='gallery'][data-mode='dark'] .gl-plaque:hover {
+  box-shadow: 0 14px 28px -14px rgba(0, 0, 0, 0.75);
+}
+
+/* catalogue: the running badge is a light green chip with dark text */
+:root[data-skin='gallery'][data-mode='dark'] .gl-entry-c[data-state='RUNNING'] .gl-entry-c__when span {
+  color: #121211;
+}
+
+/* contact: the darkest room */
+:root[data-skin='gallery'][data-mode='dark'] .gl-contact {
+  box-shadow: inset 0 1px 0 rgba(236, 235, 229, 0.08);
+}
+
+/* theme switcher */
+:root[data-skin='gallery'][data-mode='dark'] .tsw {
+  --tsw-bg: #1d1d1b;
+  --tsw-fg: #ecebe5;
+  --tsw-muted: rgba(236, 235, 229, 0.62);
+  --tsw-line: rgba(236, 235, 229, 0.14);
+  --tsw-accent: #8cc6a7;
+  --tsw-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8);
 }

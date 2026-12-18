@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { codeSegments, codeStream } from '../../../data/code'
 import { prefersReducedMotion } from '../../../lib/motion'
+import { useColorMode } from '../../../theme/mode'
 
 /*
   Station 00 — the print head.
@@ -62,6 +63,12 @@ export default function PrintPortrait({ src }: { src: string }) {
   const [run, setRun] = useState(0)
   const [done, setDone] = useState(false)
   const [px, setPx] = useState(0)
+  // light/dark: the sheet's tokens can change, so the dots are reprinted in the new ink (no replay)
+  const mode = useColorMode()
+  const repaint = useRef<(() => void) | null>(null)
+  useEffect(() => {
+    repaint.current?.()
+  }, [mode])
 
   useEffect(() => {
     const wrap = box.current
@@ -303,6 +310,7 @@ export default function PrintPortrait({ src }: { src: string }) {
       }
     }
     window.addEventListener('jy:surprise', onSurprise)
+    repaint.current = onSurprise
 
     const ro = new ResizeObserver(() => {
       if (!img.complete || !cols) return
@@ -331,6 +339,7 @@ export default function PrintPortrait({ src }: { src: string }) {
       el.removeEventListener('pointerdown', onMove)
       el.removeEventListener('pointerleave', onLeave)
       window.removeEventListener('jy:surprise', onSurprise)
+      if (repaint.current === onSurprise) repaint.current = null
       ro.disconnect()
     }
   }, [src, run])

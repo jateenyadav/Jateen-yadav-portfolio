@@ -15,6 +15,7 @@ import {
   LineLoop,
   Mesh,
   MeshLambertMaterial,
+  NormalBlending,
   Object3D,
   OrthographicCamera,
   PerspectiveCamera,
@@ -70,6 +71,8 @@ export type OrbitScene = {
   setPointer: (x: number, y: number) => void
   /** DOM labels positioned over each planet while the hero is on screen. */
   bindLabels: (els: HTMLElement[], box: HTMLElement) => void
+  /** Dark: deep space. Light: a printed star chart on pale paper. Live, no rebuild. */
+  setMode: (mode: 'light' | 'dark') => void
   dispose: () => void
 }
 
@@ -100,6 +103,7 @@ uniform vec3 uA; uniform vec3 uB; uniform vec3 uC; uniform vec3 uAtmo;
 uniform float uKind; uniform float uSeed; uniform float uTime;
 uniform vec3 uCenter; uniform float uRadius;
 uniform vec3 uRingN; uniform vec2 uRing; // ring inner/outer in planet radii (0 = no ring)
+uniform float uAmb; uniform float uDiff; // night-side fill + day-side strength (light mode lifts the night side)
 varying vec3 vPosW; varying vec3 vNrmW; varying vec3 vPosL;
 ${NOISE}
 void main(){
@@ -149,7 +153,7 @@ void main(){
   vec3 H = normalize(L + V);
   float sp = pow(max(dot(N, H), 0.0), 90.0) * spec * diff;
   float fres = pow(1.0 - max(dot(N, V), 0.0), 2.6);
-  vec3 c = col * (0.035 + diff * 1.05) + sp * vec3(1.0, 0.9, 0.75) * 0.35;
+  vec3 c = col * (uAmb + diff * uDiff) + sp * vec3(1.0, 0.9, 0.75) * 0.35;
   c += uAtmo * fres * (0.15 + 1.1 * smoothstep(-0.3, 0.6, nl));
   gl_FragColor = vec4(c, 1.0);
   #include <tonemapping_fragment>
@@ -164,7 +168,7 @@ void main(){
   gl_Position = projectionMatrix * viewMatrix * w;
 }`
 const atmoFrag = /* glsl */ `
-uniform vec3 uAtmo; uniform vec3 uCenter; uniform float uR; uniform float uRs;
+uniform vec3 uAtmo; uniform vec3 uCenter; uniform float uR; uniform float uRs; uniform float uLight;
 varying vec3 vNrmW; varying vec3 vPosW;
 void main(){
   // distance of the view ray from the planet centre: glow fades from the surface to the shell edge
@@ -175,7 +179,7 @@ void main(){
   float x = clamp((d - uR) / (uRs - uR), 0.0, 1.0);
   float g = pow(1.0 - x, 2.6);
   float lit = smoothstep(-0.45, 0.55, dot(normalize(q - uCenter), normalize(-uCenter)));
-  gl_FragColor = vec4(uAtmo * g * (0.08 + lit) * 1.25, 1.0);
+  gl_FragColor = uLight > 0.5 ? vec4(uAtmo, clamp(g * (0.12 + lit) * 0.75, 0.0, 1.0)) : vec4(uAtmo * g * (0.08 + lit) * 1.25, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`
@@ -230,12 +234,12 @@ void main(){
 }`
 
 const glowFrag = /* glsl */ `
-uniform vec3 uColor; uniform float uStrength;
+uniform vec3 uColor; uniform float uStrength; uniform float uLight;
 varying vec2 vUv;
 void main(){
   float d = length(vUv - 0.5) * 2.0;
   float g = pow(max(1.0 - d, 0.0), 2.4) + 0.35*pow(max(1.0 - d, 0.0), 8.0);
-  gl_FragColor = vec4(uColor * g * uStrength, 1.0);
+  gl_FragColor = uLight > 0.5 ? vec4(uColor, clamp(g * uStrength, 0.0, 1.0)) : vec4(uColor * g * uStrength, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`
@@ -262,12 +266,14 @@ void main(){
   gl_Position = projectionMatrix * mv;
 }`
 const starFrag = /* glsl */ `
+uniform float uLight; uniform vec3 uInk;
 varying vec3 vColor; varying float vTw;
 void main(){
   float d = length(gl_PointCoord - 0.5);
   float a = smoothstep(0.5, 0.0, d);
   a = a*a;
-  gl_FragColor = vec4(vColor * a * vTw, 1.0);
+  float k = max(vColor.r, max(vColor.g, vColor.b));
+  gl_FragColor = uLight > 0.5 ? vec4(uInk, a * vTw * min(k, 1.0) * 0.5) : vec4(vColor * a * vTw, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`
@@ -320,7 +326,7 @@ type Key = { pos: Vector3; look: Vector3; sx: number; sy: number }
 
 /* ------------------------------------------------------------------ scene */
 
-export function createOrbitScene(canvas: HTMLCanvasElement, planets: PlanetDef[]): OrbitScene | null {
+export function createOrbitScene(canvas: HTMLCanvasElement, planets: PlanetDef[], initialMode: 'light' | 'dark' = 'dark'): OrbitScene | null {
   const small = window.innerWidth < 700
   const OCT = small ? 3 : 4
   const defines = { OCT }
@@ -337,6 +343,8 @@ export function createOrbitScene(canvas: HTMLCanvasElement, planets: PlanetDef[]
   let composer: EffectComposer | null = null
   let bloom: UnrealBloomPass | null = null
   let useBloom = !small
+  let light = initialMode === 'light'
+  let darkGlow = 0.85 // glow strength in dark mode when bloom is off
 
   /* sky: baked nebula + two star layers */
   const skyMat = track(new ShaderMaterial({ side: BackSide, depthWrite: false, uniforms: { tMap: { value: null as Texture | null } }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);}', fragmentShader: 'uniform sampler2D tMap; varying vec2 vUv; void main(){ gl_FragColor = texture2D(tMap, vUv); \n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' }))
@@ -372,7 +380,7 @@ export function createOrbitScene(canvas: HTMLCanvasElement, planets: PlanetDef[]
   sg.setAttribute('aSize', new BufferAttribute(sSize, 1))
   sg.setAttribute('aSeed', new BufferAttribute(sSeed, 1))
   sg.setAttribute('aColor', new BufferAttribute(sCol, 3))
-  const starMat = track(new ShaderMaterial({ vertexShader: starVert, fragmentShader: starFrag, uniforms: { uTime: { value: 0 }, uDpr: { value: 1 } }, transparent: true, depthWrite: false, blending: AdditiveBlending }))
+  const starMat = track(new ShaderMaterial({ vertexShader: starVert, fragmentShader: starFrag, uniforms: { uTime: { value: 0 }, uDpr: { value: 1 }, uLight: { value: 0 }, uInk: { value: lin('#27304f') } }, transparent: true, depthWrite: false, blending: AdditiveBlending }))
   const stars = new Points(sg, starMat)
   scene.add(stars)
 
@@ -381,17 +389,18 @@ export function createOrbitScene(canvas: HTMLCanvasElement, planets: PlanetDef[]
   const sun = new Mesh(track(new SphereGeometry(2.6, 64, 32)), sunMat)
   scene.add(sun)
   const quad = track(new PlaneGeometry(1, 1))
-  const glowMat = track(new ShaderMaterial({ vertexShader: glowVert, fragmentShader: glowFrag, uniforms: { uColor: { value: lin('#ff9a3d') }, uStrength: { value: useBloom ? 0.32 : 0.85 } }, transparent: true, depthWrite: false, blending: AdditiveBlending }))
+  const glowMat = track(new ShaderMaterial({ vertexShader: glowVert, fragmentShader: glowFrag, uniforms: { uColor: { value: lin('#ff9a3d') }, uStrength: { value: useBloom ? 0.32 : 0.85 }, uLight: { value: 0 } }, transparent: true, depthWrite: false, blending: AdditiveBlending }))
   const glow = new Mesh(quad, glowMat)
   glow.scale.setScalar(22)
   glow.renderOrder = 2
   scene.add(glow)
-  const wideGlowMat = track(new ShaderMaterial({ vertexShader: glowVert, fragmentShader: glowFrag, uniforms: { uColor: { value: lin('#5a3bff') }, uStrength: { value: 0.07 } }, transparent: true, depthWrite: false, blending: AdditiveBlending }))
+  const wideGlowMat = track(new ShaderMaterial({ vertexShader: glowVert, fragmentShader: glowFrag, uniforms: { uColor: { value: lin('#5a3bff') }, uStrength: { value: 0.07 }, uLight: { value: 0 } }, transparent: true, depthWrite: false, blending: AdditiveBlending }))
   const wideGlow = new Mesh(quad, wideGlowMat)
   wideGlow.scale.setScalar(90)
   scene.add(wideGlow)
 
-  scene.add(new AmbientLight('#6070a0', 0.25))
+  const ambient = new AmbientLight('#6070a0', 0.25)
+  scene.add(ambient)
   const sunLight = new PointLight('#ffd7a0', 3.2, 0, 0)
   scene.add(sunLight)
 
@@ -421,13 +430,15 @@ export function createOrbitScene(canvas: HTMLCanvasElement, planets: PlanetDef[]
           uRadius: { value: p.radius },
           uRingN: { value: ringN },
           uRing: { value: new Vector2(p.ring ? 1.45 : 0, p.ring ? 2.4 : 0) },
+          uAmb: { value: 0.035 },
+          uDiff: { value: 1.05 },
         },
       }),
     )
     const mesh = new Mesh(sphere, mat)
     mesh.scale.setScalar(p.radius)
     tilt.add(mesh)
-    const atmoMat = track(new ShaderMaterial({ vertexShader: atmoVert, fragmentShader: atmoFrag, uniforms: { uAtmo: { value: lin(p.atmo) }, uCenter: { value: new Vector3() }, uR: { value: p.radius }, uRs: { value: p.radius * 1.28 } }, side: BackSide, transparent: true, depthWrite: false, blending: AdditiveBlending }))
+    const atmoMat = track(new ShaderMaterial({ vertexShader: atmoVert, fragmentShader: atmoFrag, uniforms: { uAtmo: { value: lin(p.atmo) }, uCenter: { value: new Vector3() }, uR: { value: p.radius }, uRs: { value: p.radius * 1.28 }, uLight: { value: 0 } }, side: BackSide, transparent: true, depthWrite: false, blending: AdditiveBlending }))
     const atmo = new Mesh(sphere, atmoMat)
     atmo.scale.setScalar(p.radius * 1.28)
     holder.add(atmo)
@@ -442,7 +453,7 @@ export function createOrbitScene(canvas: HTMLCanvasElement, planets: PlanetDef[]
     }
     let moon: Mesh | null = null
     if (p.moon) {
-      const mm = track(new ShaderMaterial({ vertexShader: planetVert, fragmentShader: planetFrag, defines, uniforms: { uA: { value: lin('#6d6a73') }, uB: { value: lin('#b9b6c2') }, uC: { value: lin('#e9e6f0') }, uAtmo: { value: lin('#000000') }, uKind: { value: 3 }, uSeed: { value: p.orbit }, uTime: { value: 0 }, uCenter: { value: new Vector3() }, uRadius: { value: 1 }, uRingN: { value: ringN }, uRing: { value: new Vector2(0, 0) } } }))
+      const mm = track(new ShaderMaterial({ vertexShader: planetVert, fragmentShader: planetFrag, defines, uniforms: { uA: { value: lin('#6d6a73') }, uB: { value: lin('#b9b6c2') }, uC: { value: lin('#e9e6f0') }, uAtmo: { value: lin('#000000') }, uKind: { value: 3 }, uSeed: { value: p.orbit }, uTime: { value: 0 }, uCenter: { value: new Vector3() }, uRadius: { value: 1 }, uRingN: { value: ringN }, uRing: { value: new Vector2(0, 0) }, uAmb: { value: 0.035 }, uDiff: { value: 1.05 } } }))
       moon = new Mesh(sphere, mm)
       moon.scale.setScalar(p.radius * 0.24)
       holder.add(moon)
@@ -462,7 +473,9 @@ export function createOrbitScene(canvas: HTMLCanvasElement, planets: PlanetDef[]
     const lmat = track(new ShaderMaterial({ vertexShader: lineVert, fragmentShader: lineFrag, uniforms: { uPlanet: { value: 0 }, uColor: { value: lin(p.atmo).lerp(lin('#ffffff'), 0.4) }, uOpacity: { value: 1 } }, transparent: true, depthWrite: false }))
     const line = new LineLoop(lg, lmat)
     scene.add(line)
-    return { p, holder, tilt, mesh, mat, atmo, ring, moon, lmat, angle: p.phase, pos: new Vector3() }
+    const lineDark = lin(p.atmo).lerp(lin('#ffffff'), 0.4)
+    const lineLight = lin(p.atmo).lerp(lin('#1d2547'), 0.55)
+    return { p, holder, tilt, mesh, mat, atmo, ring, moon, lmat, lineDark, lineLight, angle: p.phase, pos: new Vector3() }
   })
 
   /* asteroid belt between the 3rd and 4th orbit: one instanced draw call */
@@ -483,6 +496,48 @@ export function createOrbitScene(canvas: HTMLCanvasElement, planets: PlanetDef[]
     belt.setMatrixAt(i, dummy.matrix)
   }
   scene.add(belt)
+
+  /* ---------------------------------------------------------------- mode */
+
+  /*
+   * Dark is the native deep-space look (additive light, bloom). Light turns the same system into a
+   * printed star chart: paper clear colour, no nebula, ink stars, glows and atmospheres laid on with
+   * normal blending (added light vanishes on paper), lifted night sides, darker orbit lines, no bloom.
+   */
+  function applyMode() {
+    const L = light ? 1 : 0
+    stage?.renderer.setClearColor(light ? '#eef1f7' : '#060913')
+    sky.visible = !light
+    starMat.uniforms.uLight.value = L
+    starMat.blending = light ? NormalBlending : AdditiveBlending
+    for (const m of [glowMat, wideGlowMat]) {
+      m.uniforms.uLight.value = L
+      m.blending = light ? NormalBlending : AdditiveBlending
+    }
+    glowMat.uniforms.uStrength.value = light ? 0.7 : useBloom ? 0.32 : darkGlow
+    wideGlowMat.uniforms.uStrength.value = light ? 0.16 : 0.07
+    wideGlowMat.uniforms.uColor.value.set(light ? '#8f7dff' : '#5a3bff')
+    sunMat.uniforms.uBoost.value = light ? 0.9 : useBloom ? 1.3 : 1.2
+    for (const b of bodies) {
+      b.mat.uniforms.uAmb.value = light ? 0.3 : 0.035
+      b.mat.uniforms.uDiff.value = light ? 0.92 : 1.05
+      const am = b.atmo.material as ShaderMaterial
+      am.uniforms.uLight.value = L
+      am.blending = light ? NormalBlending : AdditiveBlending
+      if (b.moon) {
+        const mm = b.moon.material as ShaderMaterial
+        mm.uniforms.uAmb.value = light ? 0.3 : 0.035
+        mm.uniforms.uDiff.value = light ? 0.92 : 1.05
+      }
+      b.lmat.uniforms.uColor.value.copy(light ? b.lineLight : b.lineDark)
+      b.lmat.uniforms.uOpacity.value = light ? 1.5 : 1
+    }
+    // rocks: graphite on paper instead of black specks
+    ambient.color.set(light ? '#aab4d4' : '#6070a0')
+    ambient.intensity = light ? 1.5 : 0.25
+    rockMat.color.set(light ? '#8c879c' : '#6f6a7c')
+    stage?.invalidate()
+  }
 
   /* ---------------------------------------------------------------- camera path */
 
@@ -663,18 +718,18 @@ export function createOrbitScene(canvas: HTMLCanvasElement, planets: PlanetDef[]
       }
     }
 
-    if (composer && useBloom) composer.render(dt)
+    if (composer && useBloom && !light) composer.render(dt)
     else stage?.renderer.render(scene, camera)
 
     // if this machine can't hold 60 with bloom, fall back to the cheap glow once
-    if (useBloom && !isStill && dt > 0) {
+    if (useBloom && !light && !isStill && dt > 0) {
       sampled++
       if (sampled > 30 && sampled < 200 && dt > 1 / 40) slowFrames++
       if (slowFrames > 25) {
         useBloom = false
         canvas.dataset.fx = 'glow'
-        sunMat.uniforms.uBoost.value = 1.2
-        glowMat.uniforms.uStrength.value = 1.0
+        darkGlow = 1.0
+        applyMode()
       }
     }
   }
@@ -703,8 +758,8 @@ export function createOrbitScene(canvas: HTMLCanvasElement, planets: PlanetDef[]
   const renderer = stage.renderer
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
-  renderer.setClearColor('#060913')
   starMat.uniforms.uDpr.value = renderer.getPixelRatio()
+  applyMode()
 
   // bake the nebula once
   const nebulaRT = track(new WebGLRenderTarget(small ? 1024 : 1536, small ? 512 : 768, { type: HalfFloatType }))
@@ -758,6 +813,11 @@ export function createOrbitScene(canvas: HTMLCanvasElement, planets: PlanetDef[]
     setPointer(x, y) {
       pointer.tx = x
       pointer.ty = y
+    },
+    setMode(mode) {
+      if ((mode === 'light') === light) return
+      light = mode === 'light'
+      applyMode()
     },
     bindLabels(els, box) {
       labelEls = els

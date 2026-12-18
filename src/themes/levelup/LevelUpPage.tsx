@@ -42,7 +42,7 @@ function Pixels({ rows, className, label }: { rows: string[]; className?: string
       const ch = row[x]
       let w = 1
       while (row[x + w] === ch) w++
-      if (INK[ch]) rects.push(<rect key={`${x}-${y}`} x={x} y={y} width={w} height={1} fill={INK[ch]} />)
+      if (INK[ch]) rects.push(<rect key={`${x}-${y}`} className={`px-${ch}`} x={x} y={y} width={w} height={1} fill={INK[ch]} />)
       x += w
     }
   })

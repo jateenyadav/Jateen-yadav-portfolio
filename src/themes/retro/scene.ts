@@ -52,9 +52,13 @@ export type RetroOptions = {
   /** Camera progress in stop units (0..STOPS-1), already eased. */
   progress: () => number
   onScreenClick: () => void
+  /** Start in light mode: the same desk by day. */
+  light?: boolean
 }
 export type RetroScene = {
   setPhosphor: (p: Phosphor) => void
+  /** Day (light) or night (dark): room, wall, fog and lights change live. */
+  setLight: (light: boolean) => void
   press: (ch: string) => void
   invalidate: () => void
   dispose: () => void
@@ -75,18 +79,20 @@ const SCREEN = { w: 3.12, h: 2.34, y: 2.94, z: 1.06 }
 
 const KEY_ROWS = ['1234567890-=', 'qwertyuiop[]', "asdfghjkl;'", 'zxcvbnm,./']
 
-function woodTexture(): Texture {
+/** Walnut by night; by day a pale oak, so the desk reads as part of a bright room. */
+function woodTexture(light = false): Texture {
   const c = document.createElement('canvas')
   c.width = 512
   c.height = 256
   const g = c.getContext('2d')!
-  g.fillStyle = '#3a2416'
+  g.fillStyle = light ? '#cfae84' : '#3a2416'
   g.fillRect(0, 0, 512, 256)
   let seed = 4
   const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+  const grain = light ? ['150,108,66', '236,214,180'] : ['20,10,4', '96,62,36']
   for (let i = 0; i < 140; i++) {
     const y = r() * 256
-    g.strokeStyle = `rgba(${r() < 0.5 ? '20,10,4' : '96,62,36'},${0.18 + r() * 0.25})`
+    g.strokeStyle = `rgba(${r() < 0.5 ? grain[0] : grain[1]},${0.18 + r() * 0.25})`
     g.lineWidth = 0.6 + r() * 2.2
     g.beginPath()
     g.moveTo(0, y)
@@ -185,8 +191,11 @@ void main() {
 export function createRetroScene(canvas: HTMLCanvasElement, opts: RetroOptions): RetroScene | null {
   const small = window.innerWidth < 700
   const scene = new Scene()
-  scene.background = new Color('#0b0d0a')
-  scene.fog = new Fog('#0b0d0a', 14, 34)
+  const ROOM = { dark: '#0b0d0a', light: '#f0ede2' }
+  const roomColor = new Color(ROOM.dark)
+  scene.background = roomColor
+  const fog = new Fog(ROOM.dark, 14, 34)
+  scene.fog = fog
   const camera = new PerspectiveCamera(32, 1, 0.1, 80)
   const own: { dispose: () => void }[] = []
   const keep = <T extends { dispose: () => void }>(x: T) => (own.push(x), x)
@@ -209,9 +218,11 @@ export function createRetroScene(canvas: HTMLCanvasElement, opts: RetroOptions):
 
   /* ---------- room + desk */
   const wood = keep(woodTexture())
+  const oak = keep(woodTexture(true))
   const deskMat = std('#ffffff', 0.58, { map: wood })
   add(new BoxGeometry(17, 0.4, 7.4), deskMat, 0, -0.2, 0.9, scene, false)
-  const wall = add(new PlaneGeometry(40, 18), std('#1a1a15', 0.95), 0, 6, -3.2, scene, false)
+  const wallMat = std('#1a1a15', 0.95)
+  const wall = add(new PlaneGeometry(40, 18), wallMat, 0, 6, -3.2, scene, false)
   wall.receiveShadow = true
   const paperMat = std('#e4dcc6', 0.9)
 
@@ -386,7 +397,8 @@ export function createRetroScene(canvas: HTMLCanvasElement, opts: RetroOptions):
   bulb.castShadow = false
 
   /* ---------- lights */
-  scene.add(new HemisphereLight('#4a4a58', '#1a120a', 0.55))
+  const hemi = new HemisphereLight('#4a4a58', '#1a120a', 0.55)
+  scene.add(hemi)
   const key = new SpotLight('#ffcf8f', 70, 22, 0.78, 0.65, 1.6)
   key.position.set(4.3, 3.0, -1.25)
   key.target.position.set(-0.6, 0, 2.2)
@@ -404,6 +416,40 @@ export function createRetroScene(canvas: HTMLCanvasElement, opts: RetroOptions):
   const spill = new PointLight(tint.clone(), 1.1, 6, 1.6)
   spill.position.set(0, SCREEN.y, SCREEN.z + 0.9)
   scene.add(spill)
+
+  /* ---------- night / day: the same desk, lit by the lamp or by a window */
+  const NIGHT = {
+    room: ROOM.dark, wall: '#1a1a15', fogNear: 14, fogFar: 34,
+    hemiSky: '#4a4a58', hemiGround: '#1a120a', hemi: 0.55, key: 70, rim: '#7f93c9', rimI: 0.9, fillI: 0.8, spill: 1.1, exposure: 1.15,
+  }
+  const DAY = {
+    room: ROOM.light, wall: '#f6f1e4', fogNear: 18, fogFar: 46,
+    hemiSky: '#fff8ea', hemiGround: '#b59f80', hemi: 1.7, key: 38, rim: '#ffffff', rimI: 1.4, fillI: 1.5, spill: 0.35, exposure: 1.02,
+  }
+  let light = false
+  const applyLight = (on: boolean) => {
+    light = on
+    const L = on ? DAY : NIGHT
+    roomColor.set(L.room)
+    fog.color.set(L.room)
+    fog.near = L.fogNear
+    fog.far = L.fogFar
+    wallMat.color.set(L.wall)
+    deskMat.map = on ? oak : wood
+    hemi.color.set(L.hemiSky)
+    hemi.groundColor.set(L.hemiGround)
+    hemi.intensity = L.hemi
+    key.intensity = L.key
+    rim.color.set(L.rim)
+    rim.intensity = L.rimI
+    fill.intensity = L.fillI
+    spill.intensity = L.spill
+    if (renderer) {
+      renderer.toneMappingExposure = L.exposure
+      renderer.shadowMap.needsUpdate = true
+    }
+  }
+  applyLight(Boolean(opts.light))
 
   /* ---------- camera path */
   const posCurve = new CatmullRomCurve3(
@@ -530,7 +576,7 @@ export function createRetroScene(canvas: HTMLCanvasElement, opts: RetroOptions):
   }
   renderer = stage.renderer
   renderer.toneMapping = ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.15
+  renderer.toneMappingExposure = light ? DAY.exposure : NIGHT.exposure
   renderer.shadowMap.enabled = key.castShadow
   renderer.shadowMap.type = PCFSoftShadowMap
   // nothing big moves: render the lamp's shadow once
@@ -554,6 +600,11 @@ export function createRetroScene(canvas: HTMLCanvasElement, opts: RetroOptions):
       setKey(i)
       keyMesh.instanceMatrix.needsUpdate = true
       keysMoving = true
+    },
+    setLight: (on) => {
+      if (on === light) return
+      applyLight(on)
+      stage.invalidate()
     },
     invalidate: () => stage.invalidate(),
     dispose: () => {

@@ -2356,3 +2356,93 @@
     display: none;
   }
 }
+
+/* ================================================================== dark mode: ink sheet */
+/* The same Swiss sheet printed in reverse: warm paper type on near-black, the signal red lifted
+   so it still reads as text. Panels that were ink on paper (preloader, contact) turn into paper
+   blocks on the dark page, so the grid keeps its one hard contrast. */
+
+:root[data-skin='kinetic'][data-mode='dark'] {
+  --paper: #111110;
+  --paper-2: #1c1c1a;
+  --ink: #ece9e2;
+  --ink-2: #c4c1b9;
+  --mute: #a19e96;
+  --dim: #7e7b74;
+  /* 4.8:1 on the page; ink-black type on it where it fills */
+  --red: #ee3a2c;
+  --line: rgba(236, 233, 226, 0.1);
+  --line-2: rgba(236, 233, 226, 0.2);
+  color-scheme: dark;
+}
+
+/* the portrait is a print: no multiply into the dark ground */
+[data-mode='dark'] .kn-hero__photo {
+  background: #d8d5cd;
+}
+
+[data-mode='dark'] .kn-hero__photo img {
+  mix-blend-mode: normal;
+  filter: grayscale(1) contrast(1.1) brightness(0.86);
+}
+
+/* media wells stay dark behind video */
+[data-mode='dark'] :is(.kn-panel__media, .kn-frame, .kn-ov__media) {
+  background: #000;
+}
+
+/* logos drawn in black turn to paper */
+[data-mode='dark'] .kn-mq__set img[data-ink] {
+  filter: invert(1);
+}
+
+/* paper blocks on the dark page: preloader, menu and contact keep the original red and greys */
+[data-mode='dark'] :is(.kn-pre, .kn-menu, .kn-contact) {
+  --red: #d1241a;
+}
+
+[data-mode='dark'] .kn-pre__grid i,
+[data-mode='dark'] .kn-contact__grid i {
+  border-color: rgba(17, 17, 16, 0.08);
+}
+
+[data-mode='dark'] .kn-pre__meta,
+[data-mode='dark'] .kn-menu__link sup {
+  color: #5c5953;
+}
+
+[data-mode='dark'] .kn-pre__bar {
+  background: rgba(17, 17, 16, 0.14);
+}
+
+[data-mode='dark'] .kn-menu__foot {
+  color: #4a4843;
+}
+
+[data-mode='dark'] .kn-contact .kn-label span,
+[data-mode='dark'] .kn-clock,
+[data-mode='dark'] .kn-foot {
+  color: #5c5953;
+}
+
+[data-mode='dark'] .kn-foot {
+  border-top-color: rgba(17, 17, 16, 0.2);
+}
+
+[data-mode='dark'] .kn-contact .kn-btn--line {
+  border-color: rgba(17, 17, 16, 0.5);
+}
+
+[data-mode='dark'] .kn-contact .kn-btn:hover,
+[data-mode='dark'] .kn-contact .kn-btn:focus-visible {
+  color: #f2f0eb;
+}
+
+/* the switcher: a paper chip on the dark sheet */
+:root[data-skin='kinetic'][data-mode='dark'] .tsw {
+  --tsw-bg: #1c1c1a;
+  --tsw-fg: #ece9e2;
+  --tsw-muted: rgba(236, 233, 226, 0.62);
+  --tsw-line: rgba(236, 233, 226, 0.16);
+  --tsw-accent: #ee3a2c;
+}

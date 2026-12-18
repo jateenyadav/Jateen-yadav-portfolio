@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { archive, experience, hero, modules, profile, projects, spec, statement, stats } from '../../data/content'
 import { destroySmoothScroll, gsap, initSmoothScroll, prefersReducedMotion, scrollToTarget, ScrollTrigger, useGSAP } from '../../lib/motion'
 import { hasWebGL } from '../../shared/stage'
+import { useColorMode } from '../../theme/mode'
 import { PLACES, views, type View } from './places'
 import type { AtlasScene, Stop } from './scene'
 import ProjectMedia from '../../shared/ProjectMedia'
@@ -83,6 +84,13 @@ export default function AtlasPage() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [gl, setGl] = useState<'wait' | 'on' | 'off'>('wait')
   const ggn = PLACES[0]
+  const mode = useColorMode()
+  const sceneRef = useRef<AtlasScene | null>(null)
+
+  // the globe recolours live when the visitor flips light / dark
+  useEffect(() => {
+    sceneRef.current?.setMode(mode)
+  }, [mode])
 
   useEffect(() => {
     initSmoothScroll()
@@ -104,6 +112,7 @@ export default function AtlasPage() {
         if (!alive || !canvas.current) return
         scene = createAtlasScene(canvas.current)
         if (!scene) return setGl('off')
+        sceneRef.current = scene
         const build = () => {
           const v = views(window.innerWidth < 700)
           const stops: Stop[] = []
@@ -144,6 +153,7 @@ export default function AtlasPage() {
       clearTimeout(timer)
       ro?.disconnect()
       scene?.dispose()
+      sceneRef.current = null
     }
   }, [])
 

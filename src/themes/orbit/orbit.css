@@ -1327,3 +1327,218 @@ main {
     inset: -10px -4px;
   }
 }
+
+/* ==========================================================================
+   Light mode: the same system as a printed star chart on pale blue paper.
+   Ink navy type, amber sun kept for fills and darkened for text, planet
+   accents mixed toward ink wherever they carry text.
+   ========================================================================== */
+
+:root[data-skin='orbit'][data-mode='light'] {
+  --bg: #eef1f7;
+  --ink: #10152b;
+  --ink-2: #363e5e;
+  --mute: #586080;
+  --sun: #ffb547;
+  --sun-2: #f07a22;
+  --sun-ink: #a24f00;
+  --line: rgba(16, 21, 43, 0.11);
+  --line-2: rgba(16, 21, 43, 0.2);
+  --panel: rgba(251, 252, 255, 0.9);
+  --panel-2: rgba(255, 255, 255, 0.95);
+  color-scheme: light;
+}
+
+:root[data-skin='orbit'][data-mode='light'] .tsw {
+  --tsw-bg: #fbfcff;
+  --tsw-fg: #10152b;
+  --tsw-muted: rgba(16, 21, 43, 0.6);
+  --tsw-line: rgba(16, 21, 43, 0.12);
+  --tsw-accent: #e08600;
+  --tsw-shadow: 0 18px 40px -18px rgba(28, 38, 84, 0.32);
+}
+
+[data-mode='light'] .o-veil {
+  background:
+    linear-gradient(180deg, rgba(238, 241, 247, 0.6), rgba(238, 241, 247, 0.84) 40%, rgba(238, 241, 247, 0.92)),
+    radial-gradient(120% 80% at 50% 0%, transparent, rgba(238, 241, 247, 0.6));
+}
+
+[data-mode='light'] .o-fallback {
+  background:
+    radial-gradient(60% 50% at 70% 45%, rgba(143, 125, 255, 0.16), transparent 70%),
+    radial-gradient(1px 1px at 12% 22%, rgba(39, 48, 79, 0.45), transparent),
+    radial-gradient(1px 1px at 82% 12%, rgba(39, 48, 79, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 40% 80%, rgba(39, 48, 79, 0.5), transparent),
+    radial-gradient(1px 1px at 62% 35%, rgba(39, 48, 79, 0.4), transparent),
+    radial-gradient(1px 1px at 90% 70%, rgba(39, 48, 79, 0.45), transparent),
+    radial-gradient(1px 1px at 22% 60%, rgba(39, 48, 79, 0.4), transparent),
+    var(--bg);
+}
+
+[data-mode='light'] .o-fallback__orbit {
+  border-color: rgba(29, 37, 71, 0.2);
+}
+
+[data-mode='light'] .o-fallback__sun {
+  box-shadow: 0 0 60px 20px rgba(255, 150, 60, 0.3), 0 0 160px 60px rgba(255, 150, 60, 0.12);
+}
+
+[data-mode='light'] .o-labels span {
+  background: rgba(251, 252, 255, 0.82);
+  box-shadow: 0 6px 18px -10px rgba(28, 38, 84, 0.4);
+}
+
+[data-mode='light'] .o-labels span::before {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 30%, transparent);
+}
+
+[data-mode='light'] .o-labels button:hover span {
+  background: #fff;
+}
+
+[data-mode='light'] .o-top {
+  background: linear-gradient(180deg, rgba(238, 241, 247, 0.95) 30%, rgba(238, 241, 247, 0));
+}
+
+[data-mode='light'] .o-sun {
+  box-shadow: 0 0 10px 2px rgba(255, 150, 60, 0.45);
+}
+
+[data-mode='light'] .o-top nav > *:hover {
+  background: rgba(16, 21, 43, 0.06);
+}
+
+[data-mode='light'] .o-btn {
+  background: linear-gradient(180deg, #ffc964, #ffa62e);
+  box-shadow: 0 10px 26px -12px rgba(214, 120, 20, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+[data-mode='light'] .o-btn:hover {
+  box-shadow: 0 16px 32px -12px rgba(214, 120, 20, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+[data-mode='light'] .o-btn--ghost {
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 8px 22px -14px rgba(28, 38, 84, 0.35);
+}
+
+[data-mode='light'] .o-btn--ghost:hover {
+  border-color: rgba(16, 21, 43, 0.4);
+  box-shadow: 0 8px 22px -14px rgba(28, 38, 84, 0.35);
+}
+
+[data-mode='light'] .o-eyebrow,
+[data-mode='light'] .o-end__mail a,
+[data-mode='light'] .o-log > li[data-now] .o-log__when {
+  color: var(--sun-ink);
+}
+
+[data-mode='light'] .o-pulse {
+  background: #13a865;
+}
+
+[data-mode='light'] .o-pulse::after {
+  border-color: #13a865;
+}
+
+[data-mode='light'] .o-ln + .o-ln > span {
+  background: linear-gradient(92deg, #e08a00 0%, #d9630f 55%, #b8401a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+[data-mode='light'] .o-card {
+  box-shadow:
+    0 40px 80px -44px rgba(28, 38, 84, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+}
+
+/* planet accent as text: mixed toward ink so it holds 4.5:1 on paper */
+[data-mode='light'] .o-card__step,
+[data-mode='light'] .o-term span:first-child,
+[data-mode='light'] .o-proj__planet {
+  color: color-mix(in oklab, var(--c) 46%, #10152b);
+}
+
+[data-mode='light'] .o-card__step span + span {
+  color: var(--mute);
+}
+
+[data-mode='light'] .o-term {
+  background: rgba(16, 21, 43, 0.045);
+}
+
+[data-mode='light'] .o-rail i {
+  box-shadow: 0 0 calc(var(--on) * 10px) color-mix(in srgb, var(--c) 70%, transparent);
+}
+
+[data-mode='light'] .o-proj {
+  box-shadow: 0 40px 80px -54px rgba(28, 38, 84, 0.45);
+}
+
+[data-mode='light'] .o-proj:hover {
+  border-color: color-mix(in srgb, color-mix(in oklab, var(--c) 46%, #10152b) 45%, transparent);
+}
+
+[data-mode='light'] .o-proj__img {
+  background: #dfe4ef;
+}
+
+[data-mode='light'] .o-proj__img::after {
+  background: linear-gradient(180deg, transparent 62%, rgba(255, 255, 255, 0.7));
+}
+
+[data-mode='light'] .o-proj__planet i {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 28%, transparent);
+}
+
+[data-mode='light'] .o-proj__links a:hover {
+  color: color-mix(in oklab, var(--c) 46%, #10152b);
+}
+
+/* LifeOS: the phone stays a dark device on a light card */
+[data-mode='light'] .o-life {
+  background:
+    radial-gradient(60% 80% at 50% 110%, color-mix(in srgb, var(--c) 38%, transparent), transparent 70%),
+    radial-gradient(40% 50% at 80% 10%, rgba(111, 211, 255, 0.22), transparent 70%),
+    #e4e9f4;
+}
+
+[data-mode='light'] .o-life__ring {
+  border-color: rgba(16, 21, 43, 0.18);
+}
+
+[data-mode='light'] .o-life__phone {
+  --ink: #eef1ff;
+  --ink-2: #c5cbe6;
+  --mute: #8790b4;
+  color: var(--ink);
+  border-color: rgba(16, 21, 43, 0.3);
+  box-shadow: 0 -20px 60px -24px color-mix(in srgb, var(--c) 60%, transparent);
+}
+
+[data-mode='light'] .o-log::before {
+  background: linear-gradient(var(--sun), rgba(16, 21, 43, 0.14) 18%, rgba(16, 21, 43, 0.14) 85%, transparent);
+}
+
+[data-mode='light'] .o-log__node {
+  border-color: rgba(16, 21, 43, 0.32);
+}
+
+[data-mode='light'] .o-log > li[data-now] .o-log__node {
+  box-shadow: 0 0 0 4px rgba(255, 181, 71, 0.28);
+}
+
+[data-mode='light'] .o-end__mail button:hover {
+  border-color: rgba(16, 21, 43, 0.4);
+}
+
+[data-mode='light'] .o-social a {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+[data-mode='light'] .o-social a:hover {
+  border-color: #e08600;
+}

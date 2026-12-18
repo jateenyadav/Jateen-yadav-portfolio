@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { archive, experience, hero, modules, profile, projects, spec, stats, statement } from '../../data/content'
 import { gsap, ScrollTrigger, useGSAP, initSmoothScroll, destroySmoothScroll, scrollToTarget, prefersReducedMotion } from '../../lib/motion'
 import { hasWebGL } from '../../shared/stage'
+import { currentMode, useColorMode } from '../../theme/mode'
 import type { RetroScene } from './scene'
 import { PROMPT, Terminal, type Line, type Phosphor } from './terminal'
 import ProjectMedia from '../../shared/ProjectMedia'
@@ -129,6 +130,7 @@ export default function RetroPage() {
   const [webgl, setWebgl] = useState<boolean | null>(phone ? false : null)
   const [phosphor, setPhosphorState] = useState<Phosphor>('green')
   const flat = phone || webgl === false
+  const mode = useColorMode()
 
   // smooth scroll
   useEffect(() => {
@@ -246,6 +248,11 @@ export default function RetroPage() {
     }
   }, [term, phone])
 
+  // light / dark: the room is relit live (no remount)
+  useEffect(() => {
+    sceneRef.current?.setLight(mode === 'light')
+  }, [mode])
+
   // the 3D computer (desktop only, own chunk)
   useEffect(() => {
     if (phone) return
@@ -262,6 +269,7 @@ export default function RetroPage() {
           term,
           progress: () => (el as unknown as { __progress?: () => number }).__progress?.() ?? 0,
           onScreenClick: () => consoleInput.current?.focus({ preventScroll: true }),
+          light: currentMode() === 'light',
         })
         sceneRef.current = s
         if (s) s.setPhosphor(term.phosphor)

@@ -138,7 +138,7 @@
 
 .tsw__opt {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 16px;
+  grid-template-columns: 2ch 40px minmax(0, 1fr) 16px;
   align-items: center;
   gap: 12px;
   width: 100%;
@@ -298,4 +298,68 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- light / dark button (every theme) */
+.tsw__btn--mode {
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+}
+
+.tsw__mode {
+  width: 20px;
+  height: 20px;
+  overflow: visible;
+}
+
+.tsw__mode-core,
+.tsw__mode-bite,
+.tsw__mode-rays {
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s;
+  transform-origin: 12px 12px;
+}
+
+/* dark now: the button shows a sun (it offers light); light now: a moon */
+.tsw__mode[data-mode='dark'] .tsw__mode-core {
+  transform: scale(1);
+}
+.tsw__mode[data-mode='dark'] .tsw__mode-bite {
+  transform: translate(30px, -30px);
+}
+.tsw__mode[data-mode='dark'] .tsw__mode-rays {
+  transform: rotate(0deg) scale(1);
+  opacity: 1;
+}
+
+.tsw__mode[data-mode='light'] .tsw__mode-core {
+  transform: scale(1.75);
+}
+.tsw__mode[data-mode='light'] .tsw__mode-bite {
+  transform: translate(-7px, 5px);
+}
+.tsw__mode[data-mode='light'] .tsw__mode-rays {
+  transform: rotate(-90deg) scale(0.4);
+  opacity: 0;
+}
+
+.tsw__btn--mode:active {
+  transform: scale(0.94);
+}
+
+.tsw[data-compact] .tsw__btn--mode {
+  width: 44px;
+}
+
+.tsw__no {
+  font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--tsw-muted);
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tsw__mode * {
+    transition: none;
+  }
 }

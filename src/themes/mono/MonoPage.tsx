@@ -3,8 +3,8 @@ import { archive, experience, modules, profile, projects, statement, type Projec
 import { gsap, ScrollTrigger, useGSAP, initSmoothScroll, destroySmoothScroll, scrollToTarget, prefersReducedMotion } from '../../lib/motion'
 import Crowd from './Crowd'
 import ProjectMedia from '../../shared/ProjectMedia'
+import { toggleMode, useColorMode } from '../../theme/mode'
 
-const MODE_KEY = 'jy-mono-mode'
 const INTRO_KEY = 'jy-mono-intro'
 const TYPED = '/AI & FULL-STACK DEVELOPMENT'
 const links = [
@@ -14,14 +14,6 @@ const links = [
   { id: 'experience', label: 'Experience' },
   { id: 'contact', label: 'Contact' },
 ]
-
-const readMode = (): 'dark' | 'light' => {
-  try {
-    return localStorage.getItem(MODE_KEY) === 'light' ? 'light' : 'dark'
-  } catch {
-    return 'dark'
-  }
-}
 
 /** The intro plays once per browser session (not on every theme switch back). */
 const introSeen = () => {
@@ -431,7 +423,7 @@ function Footer() {
 }
 
 export default function MonoPage() {
-  const [mode, setMode] = useState(readMode)
+  const mode = useColorMode()
   const [intro, setIntro] = useState(() => !introSeen() && !prefersReducedMotion())
   const deck = useDeck()
   const root = useRef<HTMLDivElement>(null)
@@ -455,17 +447,7 @@ export default function MonoPage() {
     }
   }, [])
 
-  const toggleMode = () => {
-    const next = mode === 'dark' ? 'light' : 'dark'
-    try {
-      localStorage.setItem(MODE_KEY, next)
-    } catch {
-      // not saved, still switches
-    }
-    const swap = () => setMode(next)
-    if (document.startViewTransition && !prefersReducedMotion()) document.startViewTransition(swap)
-    else swap()
-  }
+  const flipMode = () => toggleMode()
 
   const finishIntro = () => {
     try {
@@ -680,7 +662,7 @@ export default function MonoPage() {
           </button>
         </div>
       )}
-      <Nav mode={mode} onMode={toggleMode} />
+      <Nav mode={mode} onMode={flipMode} />
       <main>
         <section className="m-hero" id="top">
           <p className="m-hero__meta">

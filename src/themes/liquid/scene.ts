@@ -61,6 +61,8 @@ export type LiquidOptions = {
    * (0…1 in screen values), so text on top stays readable however the metal moves.
    */
   zones?: () => TextZone[]
+  /** Light mode: a bright studio and liquid silver instead of dark chrome. Change it live with setLight. */
+  light?: boolean
 }
 
 export type TextZone = { x0: number; y0: number; x1: number; y1: number; cap: number }
@@ -72,6 +74,8 @@ export type LiquidScene = {
   invalidate: () => void
   /** Drop a splash at a point in CSS px (e.g. a click). */
   splash: (x: number, y: number, strength?: number) => void
+  /** Switch between dark chrome and light liquid silver without restarting the scene. */
+  setLight: (light: boolean) => void
   dispose: () => void
 }
 
@@ -218,10 +222,14 @@ uniform vec3 uCur;
 uniform vec4 uZ[${MAX_ZONES}];
 uniform float uZc[${MAX_ZONES}];
 uniform int uZn;
+uniform float uLight;
 varying vec2 vUv;
 
+// light mode: the paper colour of the page (#f1f1ef) in the linear, pre-tonemap space below
+const vec3 PAPER = vec3(1.28, 1.28, 1.26);
+
 // a dark studio: an overhead softbox, a horizon line, two strip lights, a warm floor bounce
-vec3 env(vec3 r) {
+vec3 envDark(vec3 r) {
   float y = r.y;
   float x = r.x;
   vec3 c = vec3(0.018, 0.019, 0.022);
@@ -239,6 +247,30 @@ vec3 env(vec3 r) {
   c = mix(c, vec3(0.012), smoothstep(0.0, -0.35, y) * 0.9);
   c += uAccent * pow(max(-y * 0.9 + x * 0.35 - 0.25, 0.0), 2.0) * 1.1;
   return c;
+}
+
+// a bright white studio for liquid silver: a pale cyc, one dark horizon line, black flags
+// (instead of strip lights) that draw the contours, and a soft grey floor with the warm bounce
+vec3 envLight(vec3 r) {
+  float y = r.y;
+  float x = r.x;
+  vec3 c = vec3(0.54, 0.55, 0.58);
+  c += vec3(0.86, 0.87, 0.88) * smoothstep(-0.1, 0.65, y);
+  // horizon: a thin dark line, the tell of polished metal on a light set
+  c *= mix(0.16, 1.0, smoothstep(0.0, 0.07, abs(y - 0.1)));
+  // overhead softbox
+  c += vec3(0.85, 0.85, 0.83) * smoothstep(0.06, 0.0, abs(y - 0.5) - 0.12) * smoothstep(0.08, 0.0, abs(x + 0.1) - 0.45);
+  // two black flags
+  c *= 1.0 - 0.86 * smoothstep(0.03, 0.0, abs(x - 0.62) - 0.04) * smoothstep(-0.5, -0.2, y);
+  c *= 1.0 - 0.66 * smoothstep(0.03, 0.0, abs(x + 0.7) - 0.025) * smoothstep(-0.6, -0.1, y);
+  // floor: soft grey, a cool tint, the accent bouncing off it
+  c = mix(c, vec3(0.36, 0.37, 0.4), smoothstep(0.0, -0.35, y) * 0.8);
+  c += uAccent * pow(max(-y * 0.9 + x * 0.35 - 0.25, 0.0), 2.0) * 0.9;
+  return c;
+}
+
+vec3 env(vec3 r) {
+  return uLight > 0.5 ? envLight(r) : envDark(r);
 }
 
 vec3 heatRamp(float h) {
@@ -289,7 +321,8 @@ void main() {
   float heat = c0.g;
   col = mix(col, col * 0.4 + heatRamp(heat) * (0.6 + fres * 1.6), smoothstep(0.02, 0.9, heat) * 0.85);
 
-  col *= uDim;
+  // dark: dim towards black · light: calm towards the paper
+  col = uLight > 0.5 ? mix(PAPER, col, uDim) : col * uDim;
 
   // curtain: a band of molten metal that sweeps over the screen between chapters
   if (uCur.z > 0.5) {
@@ -298,7 +331,8 @@ void main() {
     float lo = fr.y - (uCur.x - wv);
     float hi = (uCur.y + wv) - fr.y;
     float inB = smoothstep(-1.5, 1.5, lo) * smoothstep(-1.5, 1.5, hi);
-    float lum = dot(col, vec3(0.333)) / max(uDim, 0.2);
+    // on the white set the metal is bright everywhere: read its folds at about half strength
+    float lum = uLight > 0.5 ? dot(col, vec3(0.333)) * 0.5 : dot(col, vec3(0.333)) / max(uDim, 0.2);
     float hi2 = smoothstep(0.7, 1.35, lum + fres * 0.9);
     // the accent is given in sRGB; the shade works in linear light, so convert it first
     vec3 accLin = pow(uAccent, vec3(2.2));
@@ -312,7 +346,9 @@ void main() {
   // outside the sphere: a dark room with a warm rim light on the ball
   if (e > 0.001) {
     float rim = exp(-abs(len - 1.0) * 26.0) * e;
-    vec3 room = vec3(0.02, 0.02, 0.024) + uAccent * 0.05 * exp(-len * 1.2);
+    vec3 room = uLight > 0.5
+      ? PAPER * (0.97 - 0.05 * exp(-len * 1.4)) + uAccent * 0.06 * exp(-len * 1.2)
+      : vec3(0.02, 0.02, 0.024) + uAccent * 0.05 * exp(-len * 1.2);
     vec3 inner = col * mix(1.0, 1.25, e);
     col = mix(room, inner, inside);
     col += uAccent * rim * 0.55;
@@ -320,11 +356,11 @@ void main() {
 
   // intro: the metal lights up from the bottom
   float lit = smoothstep(0.0, 1.0, uIntro * 1.4 - (1.0 - vUv.y) * 0.4);
-  col *= lit;
+  col = uLight > 0.5 ? mix(PAPER, col, lit) : col * lit;
 
-  // soft vignette
+  // soft vignette (much lighter on the white set, where a dark rim would read as dirt)
   vec2 v = vUv - 0.5;
-  col *= 1.0 - dot(v, v) * 0.55;
+  col *= 1.0 - dot(v, v) * mix(0.55, 0.2, uLight);
 
   col = col / (1.0 + col * 0.35);
   col = pow(max(col, 0.0), vec3(1.0 / 2.2));
@@ -342,8 +378,10 @@ void main() {
     float k = 1.0 - smoothstep(0.0, 90.0, sd);
     cap = min(cap, mix(1.0, uZc[i], k));
   }
-  // a plain multiply reads as shade on the metal (a flat ceiling would read as grey fog)
-  col *= cap;
+  // dark: a plain multiply reads as shade on the metal (a flat ceiling would read as grey fog)
+  // light: the mirror of it, a screen that frosts the silver so dark ink always sits on pale metal
+  // (graphite ink holds contrast on a darker floor than white ink needs, so the silver may show more)
+  col = uLight > 0.5 ? 1.0 - (1.0 - col) * min(cap * 1.25, 1.0) : col * cap;
   gl_FragColor = vec4(col, 1.0);
 }
 `
@@ -408,6 +446,7 @@ export function createLiquidScene(canvas: HTMLCanvasElement, opts: LiquidOptions
       uZ: { value: Array.from({ length: MAX_ZONES }, () => new Vector4()) },
       uZc: { value: new Array<number>(MAX_ZONES).fill(1) },
       uZn: { value: 0 },
+      uLight: { value: opts.light ? 1 : 0 },
     },
     depthTest: false,
     depthWrite: false,
@@ -647,6 +686,10 @@ export function createLiquidScene(canvas: HTMLCanvasElement, opts: LiquidOptions
   return {
     invalidate: () => st.invalidate(),
     splash,
+    setLight: (light: boolean) => {
+      shadeMat.uniforms.uLight.value = light ? 1 : 0
+      st.invalidate()
+    },
     dispose: () => {
       window.removeEventListener('pointermove', pm)
       window.removeEventListener('pointerdown', pdown)

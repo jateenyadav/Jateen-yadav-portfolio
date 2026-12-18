@@ -5,6 +5,7 @@ import { hasWebGL } from '../../shared/stage'
 import { FORMATIONS } from './formations'
 import type { FlowScene } from './scene'
 import ProjectMedia from '../../shared/ProjectMedia'
+import { currentMode, useColorMode } from '../../theme/mode'
 
 const NAV = [
   { label: 'About', to: '#fl-about' },
@@ -47,6 +48,7 @@ export default function FlowPage() {
   const fig = useRef<HTMLSpanElement>(null)
   const sceneRef = useRef<FlowScene | null>(null)
   const [webgl, setWebgl] = useState<boolean | null>(null)
+  const mode = useColorMode()
 
   const anchors = useRef<number[]>([])
   const measure = () => {
@@ -124,6 +126,7 @@ export default function FlowPage() {
           },
         })
         sceneRef.current = s
+        s?.setLight(currentMode() === 'light')
         setWebgl(Boolean(s))
         if (s && reduce) window.addEventListener('scroll', onScroll, { passive: true })
       })
@@ -135,6 +138,11 @@ export default function FlowPage() {
       sceneRef.current = null
     }
   }, [])
+
+  // the metal follows the site's light/dark mode live (uniform swap, no remount)
+  useEffect(() => {
+    sceneRef.current?.setLight(mode === 'light')
+  }, [mode])
 
   useGSAP(
     () => {

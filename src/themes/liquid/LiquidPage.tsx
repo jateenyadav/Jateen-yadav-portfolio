@@ -4,6 +4,7 @@ import { gsap, ScrollTrigger, useGSAP, initSmoothScroll, destroySmoothScroll, ge
 import { hasWebGL } from '../../shared/stage'
 import ProjectMedia from '../../shared/ProjectMedia'
 import Magnetic from '../../shared/Magnetic'
+import { useColorMode } from '../../theme/mode'
 import type { LiquidScene, Mood, TextZone } from './scene'
 import type { HoverFx } from './hoverfx'
 
@@ -105,6 +106,13 @@ export default function LiquidPage() {
   const [webgl, setWebgl] = useState<boolean | null>(null)
   const [paused, setPaused] = useState(false)
   const pausedRef = useRef(false)
+  // light mode turns the chrome into liquid silver; the scene follows it live
+  const mode = useColorMode()
+  const lightRef = useRef(mode === 'light')
+  useEffect(() => {
+    lightRef.current = mode === 'light'
+    sceneRef.current?.setLight(mode === 'light')
+  }, [mode])
 
   // smooth scroll
   useEffect(() => {
@@ -140,6 +148,7 @@ export default function LiquidPage() {
         const s = createLiquidScene(canvas.current, {
           mood: mood.current,
           accent: ACCENT,
+          light: lightRef.current,
           scroll: () => window.scrollY,
           sphereAt: () => {
             const el = mail.current

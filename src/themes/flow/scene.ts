@@ -12,7 +12,16 @@ export type Ball = [x: number, y: number, z: number, r: number]
 /** A formation: six balls in local units (≈ −1…1), given time for idle motion. */
 export type Formation = { balls: (t: number) => Ball[]; tint: string; /** smooth-union radius (× unit) */ k?: number }
 
-export type FlowScene = { dispose: () => void; invalidate: () => void; hover: (i: number) => void }
+export type FlowScene = {
+  dispose: () => void
+  invalidate: () => void
+  hover: (i: number) => void
+  /** Light mode: a white photo studio (high-key chrome on the page colour); dark: the original black studio. */
+  setLight: (light: boolean) => void
+}
+
+/** Page background in light mode; the shader outputs exactly this outside the metal. */
+const LIGHT_BG = '#f3f2ef'
 
 const NB = 6
 
@@ -24,6 +33,8 @@ uniform vec2 uRes;
 uniform float uTime, uK, uTan, uSteps, uWob;
 uniform vec3 uTint;
 uniform vec3 uGlow;
+uniform float uLight;
+uniform vec3 uBg;
 varying vec2 vUv;
 
 float smin(float a, float b, float k) {
@@ -67,15 +78,30 @@ vec3 env(vec3 r) {
   return c;
 }
 
+// light mode: a white cyc studio. Bright walls, a big overhead softbox, and two black flags
+// (the strip positions) plus a dark floor/horizon so the chrome keeps its drawing on white
+vec3 envLight(vec3 r) {
+  float y = r.y;
+  vec3 c = mix(vec3(0.36, 0.36, 0.38), vec3(1.05, 1.04, 1.02), smoothstep(-0.45, 0.6, y));
+  c += vec3(1.0, 0.99, 0.97) * smoothstep(0.74, 0.79, y) * smoothstep(0.62, 0.5, abs(r.x)) * 1.6;
+  float ang = atan(r.x, r.z);
+  float flags = smoothstep(0.13, 0.07, abs(ang - 2.0)) + 0.8 * smoothstep(0.1, 0.05, abs(ang + 1.75));
+  c *= 1.0 - 0.9 * flags * smoothstep(-0.35, -0.1, y) * smoothstep(0.8, 0.6, y);
+  c += uTint * pow(max(-r.x * 0.75 - r.y * 0.35, 0.0), 4.0) * 0.55;
+  c *= 1.0 - 0.75 * exp(-abs(y + 0.04) * 55.0);
+  c *= mix(0.3, 1.0, smoothstep(-0.55, -0.05, y));
+  return c;
+}
+
 vec3 shade(vec3 p, vec3 rd, float t) {
   vec3 n = normalAt(p, t);
   float ndv = max(dot(n, -rd), 0.0);
   float fres = pow(1.0 - ndv, 3.0);
   vec3 r = reflect(rd, n);
-  vec3 col = env(r);
+  vec3 col = uLight > 0.5 ? envLight(r) : env(r);
   // thin-film iridescence: hue walks with view angle
   vec3 film = 0.5 + 0.5 * cos(6.2831 * (vec3(0.0, 0.33, 0.67) + ndv * 1.25 + n.y * 0.22 + uTime * 0.025));
-  col *= mix(vec3(0.95), film * 1.35, 0.22 + 0.55 * fres);
+  col *= mix(vec3(0.95), film * 1.35, (0.22 + 0.55 * fres) * (1.0 - 0.35 * uLight));
   col += film * fres * 0.06;
   col += uTint * fres * 0.18;
   float spec = pow(max(dot(r, normalize(vec3(-0.35, 0.85, 0.4))), 0.0), 80.0);
@@ -92,7 +118,9 @@ void main() {
   // background: near-black with a soft pool of light under the metal
   vec2 sp = vec2(uv.x * aspect, uv.y);
   float pool = exp(-dot(sp - uGlow.xy, sp - uGlow.xy) / (uGlow.z * uGlow.z));
-  vec3 bg = vec3(0.00144, 0.00144, 0.0019) + uTint * pool * 0.006 + vec3(pool * 0.0025);
+  vec3 bg = uLight > 0.5
+    ? uBg * (1.0 - pool * 0.05) // a soft contact shadow under the metal on the white page
+    : vec3(0.00144, 0.00144, 0.0019) + uTint * pool * 0.006 + vec3(pool * 0.0025);
   vec3 col = bg;
 
   // bounding sphere: most pixels never march
@@ -124,7 +152,10 @@ void main() {
     }
   }
   col = col / (1.0 + col * 0.35);
-  gl_FragColor = vec4(pow(col, vec3(0.4545)), 1.0);
+  vec3 outc = pow(col, vec3(0.4545));
+  // light mode: dither so the soft shadow doesn't band into rings on the pale page
+  outc += uLight * (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+  gl_FragColor = vec4(outc, 1.0);
 }
 `
 
@@ -132,6 +163,19 @@ const VERT = /* glsl */ `
 varying vec2 vUv;
 void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
 `
+
+/**
+ * The shader tone-maps (x / (1 + 0.35x)) and gamma-encodes (^0.4545) at the end. Undo both so a
+ * background passed in comes out as exactly this sRGB colour.
+ */
+function preTone(hex: string) {
+  const n = parseInt(hex.slice(1), 16)
+  const ch = (v: number) => {
+    const y = Math.pow(v / 255, 2.2)
+    return y / (1 - 0.35 * y)
+  }
+  return new Vector3(ch((n >> 16) & 255), ch((n >> 8) & 255), ch(n & 255))
+}
 
 export function createFlowScene(
   canvas: HTMLCanvasElement,
@@ -169,6 +213,8 @@ export function createFlowScene(
       uWob: { value: 0.012 },
       uTint: { value: new Vector3(0.78, 1, 0.35) },
       uGlow: { value: new Vector3(0, 0, 1) },
+      uLight: { value: 0 },
+      uBg: { value: preTone(LIGHT_BG) },
     },
   })
   const quad = new Mesh(new PlaneGeometry(2, 2), mat)
@@ -345,6 +391,10 @@ export function createFlowScene(
 
   return {
     invalidate: () => st.invalidate(),
+    setLight: (light: boolean) => {
+      mat.uniforms.uLight.value = light ? 1 : 0
+      st.invalidate()
+    },
     hover: (i: number) => {
       hovered = i
       st.invalidate()

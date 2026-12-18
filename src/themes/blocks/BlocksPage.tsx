@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { archive, experience, hero, modules, profile, projects, stats, statement } from '../../data/content'
 import { gsap, ScrollTrigger, useGSAP, initSmoothScroll, destroySmoothScroll, scrollToTarget, prefersReducedMotion } from '../../lib/motion'
 import { hasWebGL } from '../../shared/stage'
+import { currentMode, useColorMode } from '../../theme/mode'
 import type { BlocksScene } from './scene'
 import { SHOP_COLORS, SPOTS, STOPS } from './spots'
 
@@ -19,9 +20,9 @@ const smooth = (x: number) => {
   return t * t * (3 - 2 * t)
 }
 
-/** Clock chip text for a time-of-day 0..1 (06:00 → 22:30). */
-const clock = (t: number) => {
-  const mins = Math.round((6 * 60 + t * 16.5 * 60) / 5) * 5
+/** Clock chip text for a time-of-day 0..1 (day: 06:00 → 22:30, dark mode: 20:30 → 03:00). */
+const clock = (t: number, dark = false) => {
+  const mins = Math.round((dark ? 20.5 * 60 + t * 6.5 * 60 : 6 * 60 + t * 16.5 * 60) / 5) * 5
   return `${String(Math.floor(mins / 60) % 24).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`
 }
 
@@ -99,6 +100,7 @@ export default function BlocksPage() {
   const labels = useRef<(HTMLButtonElement | null)[]>([])
   const clockRef = useRef<HTMLSpanElement>(null)
   const [webgl, setWebgl] = useState<boolean | null>(null)
+  const mode = useColorMode()
 
   // smooth scroll
   useEffect(() => {
@@ -191,14 +193,15 @@ export default function BlocksPage() {
             const spot = SPOTS.find((x) => x.key === k)
             if (spot) scrollToTarget(`#bk-${STOPS[spot.stop]}`, spot.stop === 2 ? -40 : 0)
           },
-          onTime: (t) => {
-            const txt = clock(t)
+          onTime: (t, dark) => {
+            const txt = clock(t, dark)
             if (txt !== lastClock && clockRef.current) {
               lastClock = txt
               clockRef.current.textContent = txt
-              el.dataset.night = t > 0.8 ? '1' : ''
+              el.dataset.night = dark || t > 0.8 ? '1' : ''
             }
           },
+          dark: currentMode() === 'dark',
         })
         sceneRef.current = s
         setWebgl(Boolean(s))
@@ -210,6 +213,11 @@ export default function BlocksPage() {
       sceneRef.current = null
     }
   }, [])
+
+  // light mode = the day cycle, dark mode = the island after dark (switches live, no remount)
+  useEffect(() => {
+    sceneRef.current?.setDark(mode === 'dark')
+  }, [mode])
 
   useGSAP(
     () => {
