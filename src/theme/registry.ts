@@ -27,6 +27,33 @@ export type ThemeMeta = {
 
 export const THEMES: ThemeMeta[] = [
   {
+    id: 'noir',
+    name: 'Noir',
+    tagline: 'A cinematic editorial cut',
+    background: '#0b0a09',
+    themeColor: '#0b0a09',
+    swatch: ['#0b0a09', '#ece6da', '#f25a24'],
+    load: () => import('../themes/noir'),
+  },
+  {
+    id: 'kinetic',
+    name: 'Kinetic',
+    tagline: 'Swiss grid, type that moves with you',
+    background: '#f2f0eb',
+    themeColor: '#f2f0eb',
+    swatch: ['#f2f0eb', '#111110', '#d1241a'],
+    load: () => import('../themes/kinetic'),
+  },
+  {
+    id: 'gallery',
+    name: 'Gallery',
+    tagline: 'A white-cube show you walk through',
+    background: '#ecebe6',
+    themeColor: '#ecebe6',
+    swatch: ['#ecebe6', '#1c1c1a', '#1f4a3b'],
+    load: () => import('../themes/gallery'),
+  },
+  {
     id: 'assembly',
     name: 'Assembled',
     tagline: 'Print shop × assembly line',
@@ -125,6 +152,15 @@ export const THEMES: ThemeMeta[] = [
     swatch: ['#0b0d0a', '#ece6d4', '#6dff9a'],
     load: () => import('../themes/retro'),
   },
+  {
+    id: 'liquid',
+    name: 'Liquid',
+    tagline: 'Liquid chrome that follows your hand',
+    background: '#09090a',
+    themeColor: '#09090a',
+    swatch: ['#09090a', '#d9dadd', '#ff5c10'],
+    load: () => import('../themes/liquid'),
+  },
 ]
 
 export const DEFAULT_THEME = THEMES[0].id
@@ -133,7 +169,7 @@ const STORAGE_KEY = 'jy-theme'
 export const themeById = (id: string): ThemeMeta => THEMES.find((t) => t.id === id) ?? THEMES[0]
 const isTheme = (id: string | null | undefined): id is string => Boolean(id && THEMES.some((t) => t.id === id))
 
-/** ?theme=chess (shareable link) → choice made earlier in this tab → Assembled. A new visit always opens on Assembled. */
+/** ?theme=chess (shareable link) → choice made earlier in this tab → Noir. A new visit always opens on Noir. */
 export function initialThemeId(): string {
   try {
     const fromUrl = new URLSearchParams(window.location.search).get('theme')
