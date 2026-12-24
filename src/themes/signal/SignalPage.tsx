@@ -15,7 +15,7 @@ const GLOWS: (Omit<Formation, 'ink'> & { ch: string; glyph: string })[] = [
   { ch: 'LifeOS', glyph: '01', shape: 'phone', colors: ['#7cf0d0', '#e8ecff'] },
   { ch: 'ExamAce', glyph: '02', shape: 'paper', colors: ['#ffc46b', '#fff3d6'] },
   { ch: 'Solar System', glyph: '03', shape: 'solar', colors: ['#ff9a5c', '#ffd28a'] },
-  { ch: 'Client Portfolio', glyph: '04', shape: 'browser', colors: ['#ff7ac8', '#e8ecff'] },
+  { ch: 'Marketing Portfolio', glyph: '04', shape: 'browser', colors: ['#ff7ac8', '#e8ecff'] },
   { ch: 'Timeline', glyph: '∿', shape: 'wave', colors: ['#8fb4ff', '#7cf0d0'], yaw: -0.12, scale: 0.8 },
   { ch: 'Dispatch', glyph: '@', shape: 'at', colors: ['#e8ecff', '#7cf0d0'] },
 ]

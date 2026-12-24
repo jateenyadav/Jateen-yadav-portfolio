@@ -131,7 +131,7 @@
 .bk[data-hover='lifeos'] [data-key='lifeos'],
 .bk[data-hover='examace'] [data-key='examace'],
 .bk[data-hover='solar'] [data-key='solar'],
-.bk[data-hover='client'] [data-key='client'],
+.bk[data-hover='marketing'] [data-key='marketing'],
 .bk[data-hover='w0'] [data-key='w0'],
 .bk[data-hover='w1'] [data-key='w1'],
 .bk[data-hover='w2'] [data-key='w2'],
@@ -147,7 +147,7 @@
 .bk[data-hover='lifeos'] [data-key='lifeos'] span,
 .bk[data-hover='examace'] [data-key='examace'] span,
 .bk[data-hover='solar'] [data-key='solar'] span,
-.bk[data-hover='client'] [data-key='client'] span,
+.bk[data-hover='marketing'] [data-key='marketing'] span,
 .bk[data-hover='w0'] [data-key='w0'] span,
 .bk[data-hover='w1'] [data-key='w1'] span,
 .bk[data-hover='w2'] [data-key='w2'] span,
@@ -159,7 +159,7 @@
 .bk[data-hover='lifeos'] [data-key='lifeos'] span::after,
 .bk[data-hover='examace'] [data-key='examace'] span::after,
 .bk[data-hover='solar'] [data-key='solar'] span::after,
-.bk[data-hover='client'] [data-key='client'] span::after,
+.bk[data-hover='marketing'] [data-key='marketing'] span::after,
 .bk[data-hover^='w'] .bk-label--shop span::after {
   background: inherit;
 }

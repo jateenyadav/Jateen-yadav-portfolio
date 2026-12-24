@@ -327,7 +327,7 @@ function Contact() {
     <section className="m-sec m-contact" id="contact">
       <div className="m-contact__l">
         <h2 className="m-h2 m-h2--xl">Let’s talk.</h2>
-        <p className="m-lede">Whether it’s a full-time role or a freelance project, my inbox is open.</p>
+        <p className="m-lede">Whether it’s a role, a project or just an idea, my inbox is open.</p>
         <p className="m-mail">
           <a href={`mailto:${profile.email}`}>
             {profile.email} <Arrow />

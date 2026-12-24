@@ -11,8 +11,8 @@ const TOURED = projects.filter((p) => SPOTS.some((s) => s.key === p.id))
 const EXTRA = projects.filter((p) => !TOURED.includes(p))
 import ProjectMedia from '../../shared/ProjectMedia'
 
-const LANDMARK: Record<string, string> = { lifeos: 'The house', examace: 'The school', solar: 'The observatory', client: 'The gallery' }
-const ROOF: Record<string, string> = { lifeos: '#ff6b4a', examace: '#f3c55a', solar: '#7f8bab', client: '#2d3240' }
+const LANDMARK: Record<string, string> = { lifeos: 'The house', examace: 'The school', solar: 'The observatory', marketing: 'The gallery' }
+const ROOF: Record<string, string> = { lifeos: '#ff6b4a', examace: '#f3c55a', solar: '#7f8bab', marketing: '#2d3240' }
 
 const smooth = (x: number) => {
   // dwell: hold on each stop, then glide to the next
@@ -415,7 +415,7 @@ export default function BlocksPage() {
                 ))}
               </div>
             </article>
-            {p.id === 'client' && (
+            {p.id === 'marketing' && (
               <aside className="bk-card bk-card--more" data-side="left" style={{ ['--roof' as string]: '#7dc66a' }}>
                 <h3>Smaller builds</h3>
                 <ul>

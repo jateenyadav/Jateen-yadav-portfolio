@@ -22,7 +22,7 @@ const PLANETS: PlanetDef[] = [
 /** CSS accent per planet (also used by the fallback, rail and cards). */
 const ACCENT = ['#6fd3ff', '#ff9a6b', '#a9b9ff', '#ffd27a', '#ff9ad8']
 /** Which planet each project belongs to (by its main module). */
-const PROJECT_PLANET: Record<string, number> = { lifeos: 1, examace: 3, tinylm: 3, solar: 4, client: 0 }
+const PROJECT_PLANET: Record<string, number> = { lifeos: 1, examace: 3, tinylm: 3, solar: 4, marketing: 0 }
 
 const COUNT: Record<number, string> = { 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven' }
 
@@ -432,7 +432,7 @@ export default function OrbitPage() {
           <section className="o-sec o-end" id="contact">
             <p className="o-eyebrow o-rise">Contact</p>
             <h2 className="o-end__big o-rise">Let’s build the next one.</h2>
-            <p className="o-end__lede o-rise">Whether it’s a full-time role or a freelance project, my inbox is open.</p>
+            <p className="o-end__lede o-rise">Whether it’s a role, a project or just an idea, my inbox is open.</p>
             <div className="o-end__mail o-rise">
               <a href={`mailto:${profile.email}`}>
                 {profile.email} <Arrow />

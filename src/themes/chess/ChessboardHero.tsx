@@ -35,7 +35,7 @@ const NEW_PROJECT_ICONS: Record<string, { icon: string; fallbackIcon: string }> 
     icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='35' fill='%23FFD700'/><circle cx='50' cy='50' r='25' fill='%23FFA500'/><circle cx='50' cy='50' r='15' fill='%23FF8C00'/></svg>",
     fallbackIcon: '🪐',
   },
-  client: {
+  marketing: {
     icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='12' y='20' width='76' height='56' rx='8' fill='%23667eea'/><rect x='20' y='30' width='36' height='6' rx='3' fill='%23ffffff'/><rect x='20' y='42' width='24' height='6' rx='3' fill='%23ffffff'/><circle cx='68' cy='52' r='12' fill='%23764ba2'/><rect x='36' y='80' width='28' height='6' rx='3' fill='%23764ba2'/></svg>",
     fallbackIcon: '💼',
   },

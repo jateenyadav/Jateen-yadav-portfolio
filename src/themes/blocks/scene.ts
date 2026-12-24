@@ -175,7 +175,7 @@ const STOPS_DESK: Stop[] = [
   { pos: [-15.5, 7, 14], at: [-4.6, 1.7, 2.4], ox: -0.21 }, // lifeos house
   { pos: [12.5, 12.5, 0.5], at: [3.6, 1.9, -3.6], ox: 0.21 }, // examace school
   { pos: [-15, 12.5, -17], at: [-2.6, 4.5, -5.2], ox: -0.21 }, // solar observatory
-  { pos: [18, 7, 13.5], at: [5.2, 1.5, 2.4], ox: 0.21 }, // client gallery
+  { pos: [18, 7, 13.5], at: [5.2, 1.5, 2.4], ox: 0.21 }, // marketing gallery
   { pos: [-30, 26, 22], at: [0.5, -1.2, 0], ox: -0.2 }, // experience: high sunset view
   { pos: [26, 10.5, 15], at: [5.5, 1.2, -1.8], ox: 0.2 }, // contact: night, lighthouse
 ]
@@ -186,7 +186,7 @@ const PLOTS = [
   { key: 'lifeos', x: -4.5, z: 2.5, hw: 2, hd: 2, h: 1 },
   { key: 'examace', x: 3.5, z: -3.5, hw: 3, hd: 2, h: 1 },
   { key: 'solar', x: -2.5, z: -5.2, hw: 2, hd: 2, h: 3.5 },
-  { key: 'client', x: 5, z: 2.4, hw: 2, hd: 2, h: 1 },
+  { key: 'marketing', x: 5, z: 2.4, hw: 2, hd: 2, h: 1 },
   { key: 'w0', x: -3.2, z: 5.6, hw: 1, hd: 1, h: 1 },
   { key: 'w1', x: -1.2, z: 6.2, hw: 1, hd: 1, h: 1 },
   { key: 'w2', x: 0.8, z: 6.4, hw: 1, hd: 1, h: 1 },
@@ -455,8 +455,8 @@ export function createBlocksScene(canvas: HTMLCanvasElement, opts: BlocksOptions
     box(0.42, 1.0, 1.05, '#26304c', 0, 0.1, 0.62),
     part(new CylinderGeometry(0.15, 0.19, 1.35, 8).rotateX(-0.95), '#3b4766', 0, 0.85, 0.75),
   ])
-  // Client Portfolio — a white gallery with a sculpture outside
-  parts.client = [
+  // Marketing Portfolio — a white gallery with a sculpture outside
+  parts.marketing = [
     box(3.4, 0.24, 2.7, '#e5e0d6'),
     box(3.0, 1.5, 2.2, '#fbfaf6', 0, 0.24),
     box(2.3, 1.05, 0.06, '#7fb2cf', 0, 0.42, 1.11, 0.75),

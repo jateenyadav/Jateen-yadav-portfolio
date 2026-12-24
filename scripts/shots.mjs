@@ -5,7 +5,7 @@ import { chromium } from 'playwright'
 const targets = [
   ['examace', 'https://exam-ai-tau-bay.vercel.app'],
   ['solar', 'https://3d-solar-galaxy.netlify.app'],
-  ['client', 'https://jateenyadav.github.io/client-portfolio/'],
+  ['marketing', 'https://jateenyadav.github.io/marketing-portfolio/'],
 ]
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })

@@ -21,7 +21,7 @@ const PIN: Record<string, string> = {
   examace: 'Pinned on India — practice papers for CBSE & JEE students',
   tinylm: 'Pinned at Gurugram — trained on a laptop at home, runs in any browser',
   solar: 'Pinned at Sriharikota — where India’s space missions launch',
-  client: 'Pinned at Dubai — delivered to a Dubai-based client',
+  marketing: 'Pinned at Dubai — where the marketing executive it presents is based',
 }
 const LABEL_SUB: Record<string, string> = {
   ggn: 'Home base · IST',
@@ -32,7 +32,7 @@ const LABEL_SUB: Record<string, string> = {
   examace: 'CBSE & JEE',
   tinylm: 'Trained at home',
   solar: 'Indian space missions',
-  client: 'Client site',
+  marketing: 'Marketing site',
 }
 
 // the flight log runs oldest → newest, so it ends with the routes to Japan and Europe
@@ -241,7 +241,7 @@ export default function AtlasPage() {
             </div>
             <div>
               <dt>Dubai</dt>
-              <dd>Client portfolio, delivered</dd>
+              <dd>Marketing portfolio, live</dd>
             </div>
           </dl>
           <p className="a-hint a-hero__fade">{gl === 'off' ? 'Gurugram, India — working with teams in Japan and Europe.' : 'Drag the globe to spin it. Scroll to fly the routes.'}</p>
